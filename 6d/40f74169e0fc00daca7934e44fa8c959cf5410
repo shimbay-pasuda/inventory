@@ -1,0 +1,42 @@
+.gitignore
+  h_a04cd511cfa3ba 1-41
+AGENTS.md
+  h_a04cd511cfa3ba 1-9
+README.md
+  h_a04cd511cfa3ba 1-36
+next.config.ts
+  h_a04cd511cfa3ba 1-17
+package-lock.json
+  h_a04cd511cfa3ba 1-1674
+package.json
+  h_a04cd511cfa3ba 1-23
+public/file.svg
+  h_a04cd511cfa3ba 1
+public/globe.svg
+  h_a04cd511cfa3ba 1
+public/next.svg
+  h_a04cd511cfa3ba 1
+public/vercel.svg
+  h_a04cd511cfa3ba 1
+public/window.svg
+  h_a04cd511cfa3ba 1
+src/app/globals.css
+  h_a04cd511cfa3ba 1-26
+src/app/layout.tsx
+  h_a04cd511cfa3ba 1-29
+src/app/page.tsx
+  h_a04cd511cfa3ba 1-69
+tsconfig.json
+  h_a04cd511cfa3ba 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6d40f74169e0fc00daca7934e44fa8c959cf5410",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
