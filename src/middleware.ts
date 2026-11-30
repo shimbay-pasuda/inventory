@@ -1,10 +1,26 @@
 import { auth } from '@/lib/auth'
 import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
-export default auth((req) => {
-  const { pathname } = req.nextUrl
-  const isLoggedIn = !!req.auth
-  const role = req.auth?.user?.role
+const ALLOWED_ORIGIN = process.env.NEXTAUTH_URL ?? 'http://localhost:3000'
+
+function isMutatingMethod(method: string) {
+  return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+}
+
+export default auth((req: NextRequest & { auth: unknown }) => {
+  const { pathname, origin } = req.nextUrl
+
+  // CSRF: reject cross-origin mutating requests to our API routes
+  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth') && isMutatingMethod(req.method)) {
+    const requestOrigin = req.headers.get('origin')
+    if (requestOrigin && requestOrigin !== ALLOWED_ORIGIN) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+  }
+
+  const isLoggedIn = !!(req as { auth?: unknown }).auth
+  const role = (req as { auth?: { user?: { role?: string } } }).auth?.user?.role
 
   if (!isLoggedIn) {
     return NextResponse.redirect(new URL('/login', req.url))
