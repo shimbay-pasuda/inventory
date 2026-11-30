@@ -1,0 +1,71 @@
+.gitignore
+  s_0b074752ae6232::t_0a06bfe9a77c81 47-53
+package-lock.json
+  s_0b074752ae6232::t_2571997be0b139 12,14,18,22-24,851-862,936-944,1714-1724,3272-3369,3437-3475,3888-3896,4122-4130,4151-4188
+package.json
+  s_0b074752ae6232::t_6c9001b9a16998 18,20,24,28-30
+prisma/migrations/20241201000000_init/migration.sql
+  s_0b074752ae6232::t_64f5ac70518b15 1-116
+scripts/migrate.mjs
+  s_0b074752ae6232::t_31509b3a6b4c34 1-70
+scripts/seed.mjs
+  s_0b074752ae6232::t_0ce844db6a9912 1-38
+src/app/api/auth/[...nextauth]/route.ts
+  s_0b074752ae6232::t_b16b2bf83f96c0 1-3
+src/app/api/products/route.ts
+  s_0b074752ae6232::t_a5914e9f3cbffe 1-53
+src/app/api/sales/[id]/return/route.ts
+  s_0b074752ae6232::t_110cc19778f6ca 1-70
+src/app/api/sales/[id]/route.ts
+  s_0b074752ae6232::t_8a9c86617f76fe 1-26
+src/app/api/sales/route.ts
+  s_0b074752ae6232::t_c6484635adbca5 1-124
+src/app/api/stock/route.ts
+  s_0b074752ae6232::t_fcdb3189750f83 1-47
+src/app/layout.tsx
+  s_0b074752ae6232::t_637d3b65387be5 1-2,5-7,9-13,15-16,18
+src/app/login/page.tsx
+  s_0b074752ae6232::t_c24d6401411d2b 1-84
+src/app/page.tsx
+  s_0b074752ae6232::t_cc328b348321ba 1-2,4-9
+src/config/constants.ts
+  s_0b074752ae6232::t_9e633c0efe7db9 1-4
+src/config/env.ts
+  s_0b074752ae6232::t_bf468030d591c0 1-23
+src/lib/auth.ts
+  s_0b074752ae6232::t_30e3fd86c82b26 1-41,43-44,46
+src/lib/prisma.ts
+  s_0b074752ae6232::t_ef20d8b868e194 1-13
+src/middleware.ts
+  s_0b074752ae6232::t_5d3567dbd0b687 1-26
+src/schemas/product.schema.ts
+  s_0b074752ae6232::t_5b74cb83fee74c 1-13
+src/schemas/return.schema.ts
+  s_0b074752ae6232::t_1e987d8c5f092f 1-14
+src/schemas/sale.schema.ts
+  s_0b074752ae6232::t_d46f20eeb82d7d 1-16
+src/schemas/stock.schema.ts
+  s_0b074752ae6232::t_e0d24ffdbf1de3 1-16
+src/store/cart.ts
+  s_0b074752ae6232::t_07504b31152651 1-58
+src/types/index.ts
+  s_0b074752ae6232::t_e933eb2e042e0d 1-32
+src/types/next-auth.d.ts
+  s_0b074752ae6232::t_cb0b96327d7982 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3dddfa67c05312cf7a534bfde1ff388f6f1bbfc4",
+  "prompts": {},
+  "sessions": {
+    "s_0b074752ae6232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93d59bdf-e6fa-4874-bf36-e3971ce326f9",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
