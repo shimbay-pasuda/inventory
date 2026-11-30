@@ -1,0 +1,31 @@
+.gitignore
+  s_0b074752ae6232::t_e04d3694a10397 42-46
+package-lock.json
+  s_0b074752ae6232::t_164e2878794153 11-13,15,17-19,23,27-28,30,47-141,837-1257,1537-1540,1542,1544-1547,1549,1551-1702,1710-2346,2349,2352-2383,2386-2387,2391,2394-2397,2399-2403,2406-2420,2433-2483,2498-2658,2663,2666-2729,2734,2740-2755,3017-3046,3057-3098,3170-3236,3243-3261,3290-3403,3425-3601,3671-3706,3716-3738,3783-3832,3843,3857-3885,3888-3961
+prisma7.config.ts
+  s_0b074752ae6232::t_0f20f68a32ff3e 1-14
+tsconfig.json
+  s_0b074752ae6232::t_0dad3236196e5e 23-26
+package.json
+  s_0b074752ae6232::t_a624babed1ea14 8-14,17-19,21,23-25,29,33-34,36
+prisma/schema.prisma
+  s_0b074752ae6232::t_e42fa3465e3904 1-91
+prisma/seed.ts
+  s_0b074752ae6232::t_eb81f33b494cc2 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7a44c550099942f94cb676e1ab8207f04b753f21",
+  "prompts": {},
+  "sessions": {
+    "s_0b074752ae6232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93d59bdf-e6fa-4874-bf36-e3971ce326f9",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
