@@ -1,0 +1,29 @@
+src/app/(admin)/admin/dashboard/page.tsx
+  s_8e86ce70dc39d2::t_89278207edf7dc 2,14
+src/app/(admin)/admin/returns/page.tsx
+  s_8e86ce70dc39d2::t_99e265224ce9f9 1-106
+src/app/(admin)/admin/sales/page.tsx
+  s_8e86ce70dc39d2::t_1dc05695c3a1b4 2,7
+src/app/(admin)/admin/stock/page.tsx
+  s_8e86ce70dc39d2::t_e64e5393726dd1 2,19
+src/app/(seller)/sell/page.tsx
+  s_8e86ce70dc39d2::t_ecae3d5615e3fa 2,9-10
+src/app/page.tsx
+  s_8e86ce70dc39d2::t_23b06dfd576bfb 3,8-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c60917d4b6355d18b2f75c2054806eedb36698a",
+  "prompts": {},
+  "sessions": {
+    "s_8e86ce70dc39d2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_8e86ce70dc39d2",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
