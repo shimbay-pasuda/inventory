@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createStockBatchSchema } from '@/schemas/stock.schema'
@@ -29,6 +30,8 @@ export async function POST(req: NextRequest) {
     }),
   ])
 
+  revalidatePath('/admin', 'layout')
+  revalidatePath('/sell', 'layout')
   return NextResponse.json(batch, { status: 201 })
 }
 

@@ -1,20 +1,13 @@
-
-import { connection } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { getProducts } from '@/lib/cache'
 import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { SellDashboard } from '@/components/sell/SellDashboard'
 
 export default async function SellPage() {
-  await connection()
-
   const session = await auth()
   if (!session) redirect('/login')
 
-  const products = await prisma.product.findMany({
-    include: { stockBatches: { select: { remainingQuantity: true } } },
-    orderBy: { name: 'asc' },
-  })
+  const products = await getProducts()
 
   const serialized = products
     .map((p) => ({

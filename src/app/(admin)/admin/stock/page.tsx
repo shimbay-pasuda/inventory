@@ -1,6 +1,4 @@
-
-import { connection } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { getStockBatches } from '@/lib/cache'
 import { AddStockModal } from '@/components/stock/AddStockModal'
 import {
   Table,
@@ -16,12 +14,7 @@ function fmt(n: number) {
 }
 
 export default async function StockPage() {
-  await connection()
-
-  const batches = await prisma.stockBatch.findMany({
-    include: { product: { select: { id: true, name: true, sellingPrice: true } } },
-    orderBy: { receivedAt: 'desc' },
-  })
+  const batches = await getStockBatches()
 
   const serialized = batches.map((b) => ({
     id: b.id,

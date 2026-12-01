@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createSaleSchema } from '@/schemas/sale.schema'
@@ -103,6 +104,8 @@ export async function POST(req: NextRequest) {
       { isolationLevel: 'Serializable' }
     )
 
+    revalidatePath('/admin', 'layout')
+    revalidatePath('/sell', 'layout')
     return NextResponse.json(sale, { status: 201 })
   })
 }

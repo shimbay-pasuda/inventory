@@ -1,6 +1,4 @@
-
-import { connection } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { getDashboardData } from '@/lib/cache'
 import { StatsCard } from '@/components/admin/StatsCard'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
@@ -11,20 +9,7 @@ function fmt(n: number) {
 }
 
 export default async function DashboardPage() {
-  await connection()
-
-  const today = new Date()
-  const startOfToday = new Date(today.setHours(0, 0, 0, 0))
-
-  const [todaySales, products] = await Promise.all([
-    prisma.sale.findMany({
-      where: { createdAt: { gte: startOfToday } },
-      include: { items: true },
-    }),
-    prisma.product.findMany({
-      include: { stockBatches: { select: { remainingQuantity: true } } },
-    }),
-  ])
+  const [todaySales, products] = await getDashboardData()
 
   const turnover = todaySales.reduce((sum, s) => sum + s.totalAmount, 0)
 
