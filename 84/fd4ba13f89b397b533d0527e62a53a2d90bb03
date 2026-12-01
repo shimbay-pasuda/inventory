@@ -1,0 +1,16 @@
+src/auth.config.ts
+  h_a04cd511cfa3ba 10-13,18
+src/types/next-auth.d.ts
+  h_a04cd511cfa3ba 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84fd4ba13f89b397b533d0527e62a53a2d90bb03",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
