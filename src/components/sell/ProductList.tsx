@@ -88,16 +88,20 @@ export function ProductList({ products }: ProductListProps) {
                             productId: product.id,
                             name: product.name,
                             sellingPrice: product.sellingPrice,
+                            maxStock: product.stock,
                           })
                         }
+                        disabled={qty >= product.stock}
                         className={cn(
                           'size-7 inline-flex items-center justify-center rounded-lg text-sm font-semibold transition-colors duration-150 select-none',
-                          qty > 0
-                            ? 'bg-blue-600 text-white hover:bg-blue-700'
-                            : 'border border-gray-300 text-gray-500 hover:border-blue-400 hover:text-blue-600'
+                          qty >= product.stock
+                            ? 'border border-gray-200 text-gray-300 cursor-not-allowed'
+                            : qty > 0
+                              ? 'bg-blue-600 text-white hover:bg-blue-700'
+                              : 'border border-gray-300 text-gray-500 hover:border-blue-400 hover:text-blue-600'
                         )}
                       >
-                        {qty > 0 ? qty : '+'}
+                        {qty >= product.stock ? '✓' : qty > 0 ? qty : '+'}
                       </button>
                     </td>
                   </tr>

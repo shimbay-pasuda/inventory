@@ -86,7 +86,8 @@ export function CartPanel() {
                     </span>
                     <button
                       onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                      className="size-6 rounded-md border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors select-none"
+                      disabled={item.quantity >= item.maxStock}
+                      className="size-6 rounded-md border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors select-none disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       +
                     </button>

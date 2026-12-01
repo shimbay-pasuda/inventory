@@ -10,6 +10,7 @@ export type CartItem = {
   name: string
   sellingPrice: number
   quantity: number
+  maxStock: number
 }
 
 export type SaleWithItems = {

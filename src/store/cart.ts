@@ -23,6 +23,7 @@ export const useCart = create<CartStore>()(
         set((state) => {
           const existing = state.items.find((i) => i.productId === item.productId)
           if (existing) {
+            if (existing.quantity >= item.maxStock) return state
             return {
               items: state.items.map((i) =>
                 i.productId === item.productId
