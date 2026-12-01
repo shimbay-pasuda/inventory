@@ -1,0 +1,29 @@
+src/app/(admin)/admin/dashboard/page.tsx
+  s_0b074752ae6232::t_4158dc64ed1ec6 1
+src/app/(admin)/admin/sales/page.tsx
+  s_0b074752ae6232::t_60ab611bf3904c 1
+src/app/(admin)/admin/stock/page.tsx
+  s_0b074752ae6232::t_8c1be3dc9470ef 1
+src/app/(admin)/layout.tsx
+  s_0b074752ae6232::t_3f8ab01e3d8bad 6
+src/app/(seller)/layout.tsx
+  s_0b074752ae6232::t_83d87d3bb5db18 5
+src/app/(seller)/sell/page.tsx
+  s_0b074752ae6232::t_ada0c2b008eaa2 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d5c2be86548dc13d8b4a3829fd5d134f75388a4",
+  "prompts": {},
+  "sessions": {
+    "s_0b074752ae6232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93d59bdf-e6fa-4874-bf36-e3971ce326f9",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
