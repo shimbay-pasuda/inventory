@@ -1,0 +1,16 @@
+src/components/sell/CartPanel.tsx
+  h_a04cd511cfa3ba 119,130
+src/components/sell/ProductList.tsx
+  h_a04cd511cfa3ba 25-33,35-59,61-64,66-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2db200b5e97fce4fff9d2d651f1edca05e2d100a",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
