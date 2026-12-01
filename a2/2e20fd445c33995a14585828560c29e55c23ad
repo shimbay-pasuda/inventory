@@ -1,0 +1,23 @@
+src/auth.config.ts
+  s_b3f73fd93f0fa2::t_7e9bfb2c720170 1-19
+src/lib/auth.ts
+  s_b3f73fd93f0fa2::t_c1c0a1edbbcb64 5,7,9
+src/proxy.ts
+  s_b3f73fd93f0fa2::t_721acccf560aa6 1,4,12-13,15,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a22e20fd445c33995a14585828560c29e55c23ad",
+  "prompts": {},
+  "sessions": {
+    "s_b3f73fd93f0fa2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b3f73fd93f0fa2",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
