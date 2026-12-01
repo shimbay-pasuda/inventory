@@ -1,6 +1,6 @@
 
+import { connection } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { redirect } from 'next/navigation'
 import { StatsCard } from '@/components/admin/StatsCard'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
@@ -11,6 +11,7 @@ function fmt(n: number) {
 }
 
 export default async function DashboardPage() {
+  await connection()
 
   const today = new Date()
   const startOfToday = new Date(today.setHours(0, 0, 0, 0))

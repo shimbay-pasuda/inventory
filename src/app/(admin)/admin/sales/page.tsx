@@ -1,9 +1,10 @@
 
+import { connection } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { redirect } from 'next/navigation'
 import { SalesTable } from '@/components/admin/SalesTable'
 
 export default async function SalesPage() {
+  await connection()
 
   const startOfToday = new Date()
   startOfToday.setHours(0, 0, 0, 0)

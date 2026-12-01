@@ -1,10 +1,13 @@
 
+import { connection } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { SellDashboard } from '@/components/sell/SellDashboard'
 
 export default async function SellPage() {
+  await connection()
+
   const session = await auth()
   if (!session) redirect('/login')
 

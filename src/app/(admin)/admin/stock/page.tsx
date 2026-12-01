@@ -1,6 +1,6 @@
 
+import { connection } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { redirect } from 'next/navigation'
 import { AddStockModal } from '@/components/stock/AddStockModal'
 import {
   Table,
@@ -16,6 +16,7 @@ function fmt(n: number) {
 }
 
 export default async function StockPage() {
+  await connection()
 
   const batches = await prisma.stockBatch.findMany({
     include: { product: { select: { id: true, name: true, sellingPrice: true } } },
