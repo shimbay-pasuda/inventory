@@ -116,7 +116,7 @@ export function CartPanel() {
         <button
           onClick={() => setPaymentMethod('CASH')}
           className={cn(
-            'flex-1 h-10 rounded-full border text-sm font-medium transition-colors duration-150',
+            'h-9 px-5 rounded-full border text-sm font-medium transition-colors duration-150',
             paymentMethod === 'CASH'
               ? 'bg-blue-600 text-white border-blue-600'
               : 'border-border text-foreground hover:border-blue-400 hover:text-blue-600'
@@ -127,7 +127,7 @@ export function CartPanel() {
         <button
           onClick={() => setPaymentMethod('TRANSFER')}
           className={cn(
-            'flex-1 h-10 rounded-full border text-sm font-medium transition-colors duration-150',
+            'h-9 px-5 rounded-full border text-sm font-medium transition-colors duration-150',
             paymentMethod === 'TRANSFER'
               ? 'bg-blue-600 text-white border-blue-600'
               : 'border-border text-foreground hover:border-blue-400 hover:text-blue-600'
