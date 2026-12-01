@@ -1,0 +1,75 @@
+package-lock.json
+  s_0b074752ae6232::t_7aa249c84f62c4 12,17-19,22,27-29,101-605,613-799,803-805,808-817,819-827,829-835,838-843,884-921,1423-1428,1474-1498,1633-1667,2097-2160,2452-2462,2659-2664,3008-3042,3050-3070,3081-3089,3118-3189,3239-3250,3267-3278,3286-3312,3319-3387,3395-3400,3576-3607,3614-3636,3657-3696,3741-3755,3779-3784,3792-3797,3822-3834,3860-3881,3888-3913,3957-3972,3999-4051,4067-4078,4096-4115,4126-4158,4166-4181,4192-4203,4224-4232,4250-4258,4278-4394,4402-4452,4478-4495,4502-4540,4802-4814,4822-4849,4857-4865,4882-4896,4914-5005,5139-5185,5195-5203,5211-5367,5495-5506,5526-5537,5566-5577,5631-5642,5662-5676,5711-5732,5769-5788,5865-5880,5956-5986,6007-6016,6024-6058,6107-6173,6257-6311,6353-6470,6494-6519,6547-6584,6629-6642,6649-6669,6684-6692,6699-6749,6759-6764,6800-6808,6846-6861,6871-6876,6887-6913
+package.json
+  s_0b074752ae6232::t_5e3421318d042f 18,23-25,28,33-35
+src/app/globals.css
+  s_0b074752ae6232::t_61c96c3551adca 2-3,5,10,12-48,51-83,86-117,119-130
+src/components/ui/badge.tsx
+  s_0b074752ae6232::t_552735fc34bbc7 1-51
+src/components/ui/card.tsx
+  s_0b074752ae6232::t_6d31d5433d2490 1-102
+src/components/ui/dialog.tsx
+  s_0b074752ae6232::t_31844d25cdb2a7 1-160
+src/components/ui/input.tsx
+  s_0b074752ae6232::t_f85324895b7313 1-19
+src/components/ui/select.tsx
+  s_0b074752ae6232::t_e2494f252e43a6 1-200
+src/components/ui/separator.tsx
+  s_0b074752ae6232::t_436a6f4518c9ed 1-24
+src/components/ui/sonner.tsx
+  s_0b074752ae6232::t_1d52653e9661b4 1-49
+src/components/ui/table.tsx
+  s_0b074752ae6232::t_ab256866c55c62 1-115
+src/components/ui/toast.tsx
+  s_0b074752ae6232::t_c00e74aa4a362c 1-234
+components.json
+  s_0b074752ae6232::t_8b552c5a412a54 1-25
+src/app/(admin)/admin/dashboard/page.tsx
+  s_0b074752ae6232::t_2cfcff2a964c2d 1-157
+src/app/(admin)/admin/sales/page.tsx
+  s_0b074752ae6232::t_1cbc8b2db13076 1-47
+src/app/(admin)/admin/stock/page.tsx
+  s_0b074752ae6232::t_fd02ec54a5651d 1-112
+src/app/(admin)/layout.tsx
+  s_0b074752ae6232::t_c1daec89b11535 1-56
+src/app/(seller)/layout.tsx
+  s_0b074752ae6232::t_b101b5f514cb84 1-38
+src/app/(seller)/sell/page.tsx
+  s_0b074752ae6232::t_66c63d7f813ec2 1-25
+src/app/layout.tsx
+  s_0b074752ae6232::t_1794ea821850a1 3-7,20-24
+src/components/admin/AdminNav.tsx
+  s_0b074752ae6232::t_a6feab80fb19ed 1-40
+src/components/admin/SalesTable.tsx
+  s_0b074752ae6232::t_bf66459c3a7814 1-176
+src/components/admin/StatsCard.tsx
+  s_0b074752ae6232::t_3cfbfc0a95875d 1-57
+src/components/sell/CartPanel.tsx
+  s_0b074752ae6232::t_34839a1983415c 1-146
+src/components/sell/ProductList.tsx
+  s_0b074752ae6232::t_8ac0a5fb1669c1 1-94
+src/components/sell/SellDashboard.tsx
+  s_0b074752ae6232::t_80299c5f9169fe 1-24
+src/components/stock/AddStockModal.tsx
+  s_0b074752ae6232::t_02740c2c58b5fb 1-275
+src/components/ui/button.tsx
+  s_0b074752ae6232::t_7df00d587ac968 1-57
+src/lib/utils.ts
+  s_0b074752ae6232::t_9286c585644125 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "64896db640d7f897f90490cc3c2354863ffbba9a",
+  "prompts": {},
+  "sessions": {
+    "s_0b074752ae6232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93d59bdf-e6fa-4874-bf36-e3971ce326f9",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
