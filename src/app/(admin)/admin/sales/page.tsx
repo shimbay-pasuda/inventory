@@ -1,13 +1,9 @@
-export const instant = false
 
-import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { SalesTable } from '@/components/admin/SalesTable'
 
 export default async function SalesPage() {
-  const session = await auth()
-  if (!session || session.user.role !== 'ADMIN') redirect('/login')
 
   const startOfToday = new Date()
   startOfToday.setHours(0, 0, 0, 0)

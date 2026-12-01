@@ -1,6 +1,4 @@
-export const instant = false
 
-import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { StatsCard } from '@/components/admin/StatsCard'
@@ -13,8 +11,6 @@ function fmt(n: number) {
 }
 
 export default async function DashboardPage() {
-  const session = await auth()
-  if (!session || session.user.role !== 'ADMIN') redirect('/login')
 
   const today = new Date()
   const startOfToday = new Date(today.setHours(0, 0, 0, 0))

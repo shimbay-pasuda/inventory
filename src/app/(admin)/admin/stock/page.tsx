@@ -1,6 +1,4 @@
-export const instant = false
 
-import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { AddStockModal } from '@/components/stock/AddStockModal'
@@ -18,8 +16,6 @@ function fmt(n: number) {
 }
 
 export default async function StockPage() {
-  const session = await auth()
-  if (!session || session.user.role !== 'ADMIN') redirect('/login')
 
   const batches = await prisma.stockBatch.findMany({
     include: { product: { select: { id: true, name: true, sellingPrice: true } } },
