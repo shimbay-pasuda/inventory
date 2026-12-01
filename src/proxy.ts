@@ -1,6 +1,7 @@
-import { auth } from '@/lib/auth'
+import NextAuth from 'next-auth'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { authConfig } from '@/auth.config'
 
 const ALLOWED_ORIGIN = process.env.NEXTAUTH_URL ?? 'http://localhost:3000'
 
@@ -8,10 +9,12 @@ function isMutatingMethod(method: string) {
   return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
 }
 
-export default auth((req: NextRequest & { auth: unknown }) => {
-  const { pathname, origin } = req.nextUrl
+const { auth } = NextAuth(authConfig)
 
-  // CSRF: reject cross-origin mutating requests to our API routes
+export default auth((req: NextRequest & { auth: unknown }) => {
+  const { pathname } = req.nextUrl
+
+  // CSRF: reject cross-origin mutating API requests
   if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth') && isMutatingMethod(req.method)) {
     const requestOrigin = req.headers.get('origin')
     if (requestOrigin && requestOrigin !== ALLOWED_ORIGIN) {

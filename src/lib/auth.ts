@@ -2,9 +2,11 @@ import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
-import type { Role } from '@prisma/client'
+import { authConfig } from '@/auth.config'
 
+// Full auth config — Node.js runtime only (includes Prisma)
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   providers: [
     Credentials({
       credentials: {
@@ -17,7 +19,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await prisma.user.findUnique({
           where: { email: credentials.email as string },
         })
-
         if (!user) return null
 
         const valid = await bcrypt.compare(
@@ -30,17 +31,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  callbacks: {
-    jwt({ token, user }) {
-      if (user) token.role = (user as { role: Role }).role
-      return token
-    },
-    session({ session, token }) {
-      session.user.role = token.role as Role
-      return session
-    },
-  },
-  pages: {
-    signIn: '/login',
-  },
 })
