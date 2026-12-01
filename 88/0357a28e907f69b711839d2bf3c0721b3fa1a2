@@ -1,0 +1,25 @@
+src/app/(admin)/layout.tsx
+  s_28cc78e2da1f93::t_d3056d482412f6 2,4,20-21
+src/app/layout.tsx
+  s_28cc78e2da1f93::t_814df2a4f235d6 6,23-26
+src/components/SessionProvider.tsx
+  s_28cc78e2da1f93::t_aad78ca95e3bf7 1-7
+src/components/admin/AdminHeader.tsx
+  s_28cc78e2da1f93::t_380ea28b9fc99e 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "880357a28e907f69b711839d2bf3c0721b3fa1a2",
+  "prompts": {},
+  "sessions": {
+    "s_28cc78e2da1f93": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_28cc78e2da1f93",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
