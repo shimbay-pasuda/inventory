@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { toast } from 'sonner'
 import { useCart } from '@/store/cart'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,9 @@ export function CartPanel() {
     total,
   } = useCart()
   const [isPending, setIsPending] = useState(false)
+  // Zustand persist hydrates from localStorage only on client — avoid SSR mismatch
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   const handleSubmit = async () => {
     if (items.length === 0 || isPending) return
@@ -50,7 +53,7 @@ export function CartPanel() {
   return (
     <div className="h-full flex flex-col p-4 gap-3">
       <div className="flex-1 overflow-y-auto min-h-0">
-        {items.length === 0 ? (
+        {!mounted || items.length === 0 ? (
           <div className="h-full flex items-center justify-center">
             <p className="text-sm text-muted-foreground">
               Корзина пуста — добавьте товары снизу
@@ -104,8 +107,8 @@ export function CartPanel() {
 
       <div className="flex items-center justify-between px-2 shrink-0">
         <span className="text-sm text-muted-foreground">Итого</span>
-        <span className="text-lg font-bold tabular-nums">
-          {total().toLocaleString('ru-RU')} сум
+        <span className="text-lg font-bold tabular-nums" suppressHydrationWarning>
+          {mounted ? total().toLocaleString('ru-RU') : '0'} сум
         </span>
       </div>
 

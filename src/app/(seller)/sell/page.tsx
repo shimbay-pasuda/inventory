@@ -1,12 +1,7 @@
 import { getProducts } from '@/lib/cache'
-import { auth } from '@/lib/auth'
-import { redirect } from 'next/navigation'
 import { SellDashboard } from '@/components/sell/SellDashboard'
 
 export default async function SellPage() {
-  const session = await auth()
-  if (!session) redirect('/login')
-
   const products = await getProducts()
 
   const serialized = products
