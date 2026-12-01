@@ -1,0 +1,14 @@
+src/schemas/sale.schema.ts
+  h_a04cd511cfa3ba 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7b92396c70fd516c8ea2ca1eea00fa0b5e576d32",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
