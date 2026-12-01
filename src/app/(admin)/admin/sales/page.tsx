@@ -1,28 +1,12 @@
-
-import { connection } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { getSalesHistory } from '@/lib/cache'
 import { SalesTable } from '@/components/admin/SalesTable'
 
 export default async function SalesPage() {
-  await connection()
-
-  const startOfToday = new Date()
-  startOfToday.setHours(0, 0, 0, 0)
-
-  const sales = await prisma.sale.findMany({
-    where: { createdAt: { gte: startOfToday } },
-    include: {
-      seller: { select: { email: true } },
-      items: {
-        include: { product: { select: { name: true } } },
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-  })
+  const sales = await getSalesHistory()
 
   const serialized = sales.map((s) => ({
     id: s.id,
-    createdAt: s.createdAt.toISOString(),
+    createdAt: new Date(s.createdAt).toISOString(),
     paymentMethod: s.paymentMethod as 'CASH' | 'TRANSFER',
     totalAmount: s.totalAmount,
     sellerEmail: s.seller.email,

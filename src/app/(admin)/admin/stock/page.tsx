@@ -18,7 +18,7 @@ export default async function StockPage() {
 
   const serialized = batches.map((b) => ({
     id: b.id,
-    receivedAt: b.receivedAt.toISOString(),
+    receivedAt: new Date(b.receivedAt).toISOString(),
     productName: b.product.name,
     quantity: b.quantity,
     remainingQuantity: b.remainingQuantity,

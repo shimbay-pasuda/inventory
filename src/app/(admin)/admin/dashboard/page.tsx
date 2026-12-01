@@ -1,5 +1,6 @@
 import { getDashboardData } from '@/lib/cache'
 import { StatsCard } from '@/components/admin/StatsCard'
+import { CurrentDate } from '@/components/admin/CurrentDate'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { AlertTriangle, PackageX } from 'lucide-react'
@@ -44,14 +45,7 @@ export default async function DashboardPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {new Date().toLocaleDateString('ru-RU', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })}
-        </p>
+        <CurrentDate />
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
