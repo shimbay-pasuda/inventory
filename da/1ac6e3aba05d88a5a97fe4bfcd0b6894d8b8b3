@@ -1,0 +1,21 @@
+src/app/(admin)/loading.tsx
+  s_acd9188ef75208::t_5d6276c1076d80 1-20
+src/app/(seller)/loading.tsx
+  s_acd9188ef75208::t_d95f85920888f1 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "da1ac6e3aba05d88a5a97fe4bfcd0b6894d8b8b3",
+  "prompts": {},
+  "sessions": {
+    "s_acd9188ef75208": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_acd9188ef75208",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
