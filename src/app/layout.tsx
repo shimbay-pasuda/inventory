@@ -3,6 +3,7 @@ import './globals.css'
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import { SessionProvider } from "@/components/SessionProvider";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -19,8 +20,10 @@ export default function RootLayout({
   return (
     <html lang="ru" className={cn("h-full", "font-sans", geist.variable)}>
       <body className="h-full bg-gray-50">
-        {children}
-        <Toaster richColors position="top-right" />
+        <SessionProvider>
+          {children}
+          <Toaster richColors position="top-right" />
+        </SessionProvider>
       </body>
     </html>
   )
