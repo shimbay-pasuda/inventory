@@ -33,8 +33,9 @@ export default auth((req: NextRequest & { auth: unknown }) => {
     return NextResponse.redirect(new URL('/sell', req.url))
   }
 
-  if (pathname.startsWith('/sell') && role !== 'SELLER' && role !== 'ADMIN') {
-    return NextResponse.redirect(new URL('/login', req.url))
+  // Only SELLER can access /sell — admin stays in /admin
+  if (pathname.startsWith('/sell') && role !== 'SELLER') {
+    return NextResponse.redirect(new URL('/admin/dashboard', req.url))
   }
 
   return NextResponse.next()
