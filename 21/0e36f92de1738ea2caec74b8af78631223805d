@@ -1,0 +1,14 @@
+src/components/sell/CartPanel.tsx
+  h_a04cd511cfa3ba 4,20,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "210e36f92de1738ea2caec74b8af78631223805d",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
