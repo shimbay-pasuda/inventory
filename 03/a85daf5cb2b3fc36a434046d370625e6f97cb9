@@ -1,0 +1,20 @@
+src/components/sell/CartPanel.tsx
+  h_a04cd511cfa3ba 89-90
+src/components/sell/ProductList.tsx
+  h_a04cd511cfa3ba 91,94,97-101,104
+src/store/cart.ts
+  h_a04cd511cfa3ba 26
+src/types/index.ts
+  h_a04cd511cfa3ba 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "03a85daf5cb2b3fc36a434046d370625e6f97cb9",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
