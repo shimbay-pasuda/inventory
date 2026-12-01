@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { AdminNav } from '@/components/admin/AdminNav'
 import { LogOut } from 'lucide-react'
 
-export const dynamic = 'force-dynamic'
+export const instant = false
 
 export default async function AdminLayout({
   children,

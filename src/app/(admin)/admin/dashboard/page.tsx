@@ -1,4 +1,4 @@
-export const dynamic = 'force-dynamic'
+export const instant = false
 
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
