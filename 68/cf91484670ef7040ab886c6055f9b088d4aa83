@@ -1,0 +1,16 @@
+src/app/page.tsx
+  h_a04cd511cfa3ba 1-2
+src/proxy.ts
+  h_a04cd511cfa3ba 36-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "68cf91484670ef7040ab886c6055f9b088d4aa83",
+  "prompts": {},
+  "humans": {
+    "h_a04cd511cfa3ba": {
+      "author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
