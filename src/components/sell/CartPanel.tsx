@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useCart } from '@/store/cart'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils'
 export function CartPanel() {
   const { items, paymentMethod, updateQuantity, removeItem, setPaymentMethod, clear, total } =
     useCart()
+  const router = useRouter()
   const [isPending, setIsPending] = useState(false)
   const [showPayModal, setShowPayModal] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -44,6 +46,7 @@ export function CartPanel() {
       clear()
       setShowPayModal(false)
       toast.success('Продажа оформлена ✓')
+      router.refresh() // reload server components to get fresh stock counts
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Произошла ошибка')
     } finally {
