@@ -15,7 +15,7 @@ export const authConfig: NextAuthConfig = {
     },
     session({ session, token }) {
       session.user.role = token.role as Role
-      session.user.id = token.id as string
+      session.user.id = (token.sub ?? token.id) as string
       return session
     },
   },
