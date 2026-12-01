@@ -7,11 +7,15 @@ export const authConfig: NextAuthConfig = {
   pages: { signIn: '/login' },
   callbacks: {
     jwt({ token, user }) {
-      if (user) token.role = (user as { role: Role }).role
+      if (user) {
+        token.role = (user as { role: Role }).role
+        if (user.id) token.id = user.id
+      }
       return token
     },
     session({ session, token }) {
       session.user.role = token.role as Role
+      session.user.id = token.id as string
       return session
     },
   },
