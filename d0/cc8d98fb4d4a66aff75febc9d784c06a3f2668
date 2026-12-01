@@ -1,0 +1,21 @@
+src/auth.config.ts
+  s_a212b006ad3ac1::t_8429ff529ea30e 18
+src/components/sell/CartPanel.tsx
+  s_a212b006ad3ac1::t_91129e3d1b8022 8-13,17-18,20,45,49,55-96,99-104,106-112,114-121,124-129,131-144,146-151,153-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d0cc8d98fb4d4a66aff75febc9d784c06a3f2668",
+  "prompts": {},
+  "sessions": {
+    "s_a212b006ad3ac1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_a212b006ad3ac1",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
