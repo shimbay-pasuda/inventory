@@ -2,6 +2,8 @@ import { auth, signOut } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { Toaster } from '@/components/ui/sonner'
 
+export const dynamic = 'force-dynamic'
+
 export default async function SellerLayout({
   children,
 }: {
