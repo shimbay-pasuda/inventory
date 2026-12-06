@@ -1,0 +1,19 @@
+src/proxy.ts
+  s_73dc0988d0986c::t_b901498a1484d4 18-19,28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f69807cdf09abb78ff9fe439f693621bb2244e08",
+  "prompts": {},
+  "sessions": {
+    "s_73dc0988d0986c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_73dc0988d0986c",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
