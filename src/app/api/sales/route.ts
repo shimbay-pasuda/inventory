@@ -1,9 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createSaleSchema } from '@/schemas/sale.schema'
-import { withErrorHandler } from '@/lib/api-error'
+import { ApiError, withErrorHandler } from '@/lib/api-error'
+import { dateRangeQuerySchema } from '@/schemas/date-range.schema'
+import { invalidateCacheTags } from '@/lib/cache'
+
+function hasPrismaErrorCode(error: unknown, code: string): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === code
+  )
+}
+
+function isSerializationFailure(error: unknown): boolean {
+  // Postgres error 40001: could not serialize access due to concurrent update
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof (error as { message: unknown }).message === 'string' &&
+    (error as { message: string }).message.includes('could not serialize')
+  )
+}
 
 export async function POST(req: NextRequest) {
   return withErrorHandler(async () => {
@@ -15,9 +36,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: body.error.flatten() }, { status: 400 })
     }
 
-    const { items, paymentMethod, idempotencyKey } = body.data
+    const { items, paymentMethod, idempotencyKey, debtorName, debtorPhone } = body.data
 
-    // Fix #5: Idempotency key scoped to the requesting user
     const existing = await prisma.sale.findUnique({
       where: { idempotencyKey },
       include: { items: { include: { product: { select: { name: true } } } } },
@@ -29,83 +49,119 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(existing)
     }
 
-    // Fix #1: Stock check + deduction inside a single Serializable transaction
-    // prevents TOCTOU race where two concurrent requests both pass the check
-    const sale = await prisma.$transaction(
-      async (tx) => {
-        const productIds = items.map((i) => i.productId)
-        const products = await tx.product.findMany({
-          where: { id: { in: productIds } },
-          include: {
-            stockBatches: {
-              where: { remainingQuantity: { gt: 0 } },
-              orderBy: { receivedAt: 'asc' }, // FIFO: oldest first
+    let sale
+    try {
+      sale = await prisma.$transaction(
+        async (tx) => {
+          const productIds = items.map((i) => i.productId)
+          const products = await tx.product.findMany({
+            where: { id: { in: productIds } },
+            include: {
+              stockBatches: {
+                where: { remainingQuantity: { gt: 0 } },
+                orderBy: { receivedAt: 'asc' },
+              },
             },
-          },
-        })
-
-        // Validate stock availability inside the transaction
-        for (const item of items) {
-          const product = products.find((p) => p.id === item.productId)
-          if (!product) {
-            throw Object.assign(new Error(`Product not found`), { status: 404 })
-          }
-          const available = product.stockBatches.reduce((sum, b) => sum + b.remainingQuantity, 0)
-          if (available < item.quantity) {
-            throw Object.assign(
-              new Error(`Insufficient stock for "${product.name}". Available: ${available}`),
-              { status: 409 }
-            )
-          }
-        }
-
-        const saleItems = []
-
-        for (const item of items) {
-          const product = products.find((p) => p.id === item.productId)!
-          let remaining = item.quantity
-
-          for (const batch of product.stockBatches) {
-            if (remaining === 0) break
-            const deduct = Math.min(batch.remainingQuantity, remaining)
-            await tx.stockBatch.update({
-              where: { id: batch.id },
-              data: { remainingQuantity: batch.remainingQuantity - deduct },
-            })
-            remaining -= deduct
-          }
-
-          saleItems.push({
-            productId: item.productId,
-            quantity: item.quantity,
-            sellingPriceAtSale: product.sellingPrice,
-            purchasePriceAtSale: product.stockBatches[0].purchasePrice,
           })
-        }
 
-        const totalAmount = saleItems.reduce(
-          (sum, i) => sum + i.sellingPriceAtSale * i.quantity,
-          0
+          for (const item of items) {
+            const product = products.find((p) => p.id === item.productId)
+            if (!product) {
+              throw new ApiError('Product not found', 404)
+            }
+            const available = product.stockBatches.reduce(
+              (sum, batch) => sum + batch.remainingQuantity,
+              0
+            )
+            if (available < item.quantity) {
+              throw new ApiError(
+                `Insufficient stock for "${product.name}". Available: ${available}`,
+                409
+              )
+            }
+          }
+
+          const saleItems: Array<{
+            productId: string
+            quantity: number
+            sellingPriceAtSale: number
+            purchaseCostAtSale: number
+          }> = []
+
+          for (const item of items) {
+            const product = products.find((p) => p.id === item.productId)!
+            let remaining = item.quantity
+            let purchaseCostAtSale = 0
+
+            for (const batch of product.stockBatches) {
+              if (remaining === 0) break
+              const deduct = Math.min(batch.remainingQuantity, remaining)
+              await tx.stockBatch.update({
+                where: { id: batch.id },
+                data: { remainingQuantity: batch.remainingQuantity - deduct },
+              })
+              purchaseCostAtSale += batch.purchasePrice * deduct
+              remaining -= deduct
+            }
+
+            saleItems.push({
+              productId: item.productId,
+              quantity: item.quantity,
+              sellingPriceAtSale: product.sellingPrice,
+              purchaseCostAtSale,
+            })
+          }
+
+          const totalAmount = saleItems.reduce(
+            (sum, item) => sum + item.sellingPriceAtSale * item.quantity,
+            0
+          )
+
+          return tx.sale.create({
+            data: {
+              sellerId: session.user.id,
+              paymentMethod,
+              totalAmount,
+              idempotencyKey,
+              items: { create: saleItems },
+              ...(paymentMethod === 'DEBT' && {
+                debt: {
+                  create: {
+                    debtorName: debtorName!,
+                    debtorPhone: debtorPhone!,
+                    amount: totalAmount,
+                  },
+                },
+              }),
+            },
+            include: {
+              items: { include: { product: { select: { name: true } } } },
+            },
+          })
+        },
+        { isolationLevel: 'Serializable' }
+      )
+    } catch (error) {
+      if (isSerializationFailure(error)) {
+        return NextResponse.json(
+          { error: 'Конфликт: попробуйте ещё раз' },
+          { status: 409 }
         )
+      }
+      if (!hasPrismaErrorCode(error, 'P2002')) throw error
 
-        return tx.sale.create({
-          data: {
-            sellerId: session.user.id,
-            paymentMethod,
-            totalAmount,
-            idempotencyKey,
-            items: { create: saleItems },
-          },
-          include: {
-            items: { include: { product: { select: { name: true } } } },
-          },
-        })
-      },
-      { isolationLevel: 'Serializable' }
-    )
+      const existing = await prisma.sale.findUnique({
+        where: { idempotencyKey },
+        include: { items: { include: { product: { select: { name: true } } } } },
+      })
+      if (!existing) throw error
+      if (existing.sellerId !== session.user.id) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
+      return NextResponse.json(existing)
+    }
 
-    revalidatePath('/admin', 'layout')
-    revalidatePath('/sell', 'layout')
+    invalidateCacheTags('products', 'stock', 'dashboard', 'sales')
     return NextResponse.json(sale, { status: 201 })
   })
 }
@@ -117,21 +173,28 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const from = req.nextUrl.searchParams.get('from')
-    const to = req.nextUrl.searchParams.get('to')
+    const query = dateRangeQuerySchema.safeParse({
+      from: req.nextUrl.searchParams.get('from') ?? undefined,
+      to: req.nextUrl.searchParams.get('to') ?? undefined,
+    })
+    if (!query.success) {
+      return NextResponse.json({ error: query.error.flatten() }, { status: 400 })
+    }
 
     const sales = await prisma.sale.findMany({
       where: {
         createdAt: {
-          gte: from ? new Date(from) : undefined,
-          lte: to ? new Date(to) : undefined,
+          gte: query.data.from ? new Date(query.data.from) : undefined,
+          lte: query.data.to ? new Date(query.data.to) : undefined,
         },
       },
       include: {
         seller: { select: { email: true } },
         items: { include: { product: { select: { name: true } } } },
+        debt: { select: { debtorName: true, debtorPhone: true, isPaid: true } },
       },
       orderBy: { createdAt: 'desc' },
+      take: 200,
     })
 
     return NextResponse.json(sales)

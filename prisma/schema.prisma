@@ -31,14 +31,23 @@ model Product {
   saleItems    SaleItem[]
 }
 
+model Shipment {
+  id        String       @id @default(cuid())
+  createdAt DateTime     @default(now())
+  note      String?
+  batches   StockBatch[]
+}
+
 model StockBatch {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   productId         String
-  product           Product  @relation(fields: [productId], references: [id])
+  product           Product   @relation(fields: [productId], references: [id])
+  shipmentId        String?
+  shipment          Shipment? @relation(fields: [shipmentId], references: [id])
   purchasePrice     Int
   quantity          Int
   remainingQuantity Int
-  receivedAt        DateTime @default(now())
+  receivedAt        DateTime  @default(now())
 }
 
 model Sale {
@@ -51,11 +60,35 @@ model Sale {
   createdAt      DateTime  @default(now())
   items          SaleItem[]
   returns        Return[]
+  debt           Debt?
+}
+
+model Debt {
+  id          String        @id @default(cuid())
+  saleId      String        @unique
+  sale        Sale          @relation(fields: [saleId], references: [id])
+  debtorName  String
+  debtorPhone String
+  amount      Int
+  isPaid      Boolean       @default(false)
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  payments    DebtPayment[]
+}
+
+model DebtPayment {
+  id            String   @id @default(cuid())
+  debtId        String
+  debt          Debt     @relation(fields: [debtId], references: [id])
+  amount        Int
+  paymentMethod Payment
+  createdAt     DateTime @default(now())
 }
 
 enum Payment {
   CASH
   TRANSFER
+  DEBT
 }
 
 model SaleItem {
@@ -66,7 +99,7 @@ model SaleItem {
   product             Product      @relation(fields: [productId], references: [id])
   quantity            Int
   sellingPriceAtSale  Int
-  purchasePriceAtSale Int
+  purchaseCostAtSale  Int
   returnItems         ReturnItem[]
 }
 

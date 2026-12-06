@@ -2,14 +2,16 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, PackagePlus, ShoppingCart, Undo2 } from 'lucide-react'
+import { LayoutDashboard, PackagePlus, ShoppingCart, Undo2, Wallet, Package } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/inventory', label: 'Склад', icon: Package },
   { href: '/admin/stock', label: 'Приход', icon: PackagePlus },
   { href: '/admin/sales', label: 'Продажи', icon: ShoppingCart },
   { href: '/admin/returns', label: 'Возвраты', icon: Undo2 },
+  { href: '/admin/debts', label: 'Долги', icon: Wallet },
 ]
 
 export function AdminNav() {

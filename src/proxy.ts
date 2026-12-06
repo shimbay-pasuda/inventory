@@ -14,12 +14,22 @@ const { auth } = NextAuth(authConfig)
 export default auth((req: NextRequest & { auth: unknown }) => {
   const { pathname } = req.nextUrl
 
-  // CSRF: reject cross-origin mutating API requests
-  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth') && isMutatingMethod(req.method)) {
+  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth')) {
+    if (!isMutatingMethod(req.method)) return NextResponse.next()
+
     const requestOrigin = req.headers.get('origin')
-    if (requestOrigin && requestOrigin !== ALLOWED_ORIGIN) {
+    let requestOriginValue: string | null = null
+    try {
+      requestOriginValue = requestOrigin ? new URL(requestOrigin).origin : null
+    } catch {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
+
+    if (requestOriginValue && requestOriginValue !== new URL(ALLOWED_ORIGIN).origin) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
+    return NextResponse.next()
   }
 
   const isLoggedIn = !!(req as { auth?: unknown }).auth

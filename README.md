@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shimbay Posuda
 
-## Getting Started
+Inventory and point-of-sale application built with Next.js 16 App Router, React, NextAuth, Prisma 7, and PostgreSQL.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Node.js 20.9 or newer
+- PostgreSQL
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Copy `.env.example` to `.env` and set the database URL, a strong auth secret, and the admin/seller account credentials. Next.js also reads `.env` in development.
 
-To learn more about Next.js, take a look at the following resources:
+3. Apply development migrations and seed the initial accounts:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Start the app:
 
-## Deploy on Vercel
+   ```bash
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The app is available at [http://localhost:3000](http://localhost:3000).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Database workflow
+
+- `npm run db:migrate` creates and applies a development migration.
+- `npm run db:seed` creates the configured admin and seller accounts. It requires `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SELLER_EMAIL`, and `SELLER_PASSWORD`; no default credentials are created.
+- Before deploying an updated schema, apply committed migrations with `npx prisma migrate deploy`.
+
+The Prisma schema is in `prisma/schema.prisma`, and versioned SQL migrations are in `prisma/migrations/`.
+
+## Project structure
+
+- `src/app/` — App Router pages, layouts, and Route Handlers
+- `src/components/` — shared and feature-specific UI
+- `src/lib/` — Prisma, authentication, cache, and API error helpers
+- `src/schemas/` — Zod request validation
+- `src/store/` — client-side cart state
+- `prisma/` — Prisma schema, migrations, and seed script

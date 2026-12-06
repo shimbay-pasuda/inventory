@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { updateStockBatchSchema } from '@/schemas/stock.schema'
+import { invalidateCacheTags } from '@/lib/cache'
 
 export async function PATCH(
   req: NextRequest,
@@ -19,38 +20,45 @@ export async function PATCH(
     return NextResponse.json({ error: body.error.flatten() }, { status: 400 })
   }
 
-  const { purchasePrice, sellingPrice } = body.data
+  const { purchasePrice, sellingPrice, quantity } = body.data
 
-  if (!purchasePrice && !sellingPrice) {
+  if (!purchasePrice && !sellingPrice && !quantity) {
     return NextResponse.json({ error: 'Nothing to update' }, { status: 400 })
   }
 
   const batch = await prisma.stockBatch.findUnique({ where: { id } })
   if (!batch) return NextResponse.json({ error: 'Batch not found' }, { status: 404 })
 
-  const updates: Array<ReturnType<typeof prisma.stockBatch.update | typeof prisma.product.update>> = [
-    prisma.stockBatch.update({
-      where: { id },
-      data: { ...(purchasePrice && { purchasePrice }) },
-    }),
-  ]
+  // Quantity adjustment: keep remainingQuantity consistent
+  let newRemainingQuantity = batch.remainingQuantity
+  if (quantity !== undefined) {
+    const sold = batch.quantity - batch.remainingQuantity
+    newRemainingQuantity = quantity - sold
+    if (newRemainingQuantity < 0) {
+      return NextResponse.json(
+        { error: `Нельзя: уже продано ${sold} шт., новое кол-во должно быть ≥ ${sold}` },
+        { status: 409 }
+      )
+    }
+  }
 
-  // Updating selling price also updates the product's current price
-  if (sellingPrice) {
-    updates.push(
-      prisma.product.update({
+  const updated = await prisma.$transaction(async (tx) => {
+    const updatedBatch = await tx.stockBatch.update({
+      where: { id },
+      data: {
+        ...(purchasePrice && { purchasePrice }),
+        ...(quantity !== undefined && { quantity, remainingQuantity: newRemainingQuantity }),
+      },
+    })
+    if (sellingPrice) {
+      await tx.product.update({
         where: { id: batch.productId },
         data: { sellingPrice },
       })
-    )
-  }
-
-  await prisma.$transaction(updates)
-
-  const updated = await prisma.stockBatch.findUnique({
-    where: { id },
-    include: { product: { select: { name: true, sellingPrice: true } } },
+    }
+    return updatedBatch
   })
 
+  invalidateCacheTags('products', 'stock', 'dashboard')
   return NextResponse.json(updated)
 }

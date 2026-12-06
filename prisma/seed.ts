@@ -1,37 +1,51 @@
 import { PrismaClient, Role } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
 import bcrypt from 'bcryptjs'
 
-const prisma = new PrismaClient()
+function requiredEnv(name: string): string {
+  const value = process.env[name]
+  if (!value) throw new Error(`Missing required environment variable: ${name}`)
+  return value
+}
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@shimbay.com'
-  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123'
-  const sellerEmail = process.env.SELLER_EMAIL || 'seller@shimbay.com'
-  const sellerPassword = process.env.SELLER_PASSWORD || 'seller123'
+  const adapter = new PrismaPg({ connectionString: requiredEnv('DATABASE_URL') })
+  const prisma = new PrismaClient({ adapter })
 
-  await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {},
-    create: {
-      email: adminEmail,
-      password: await bcrypt.hash(adminPassword, 10),
-      role: Role.ADMIN,
-    },
-  })
+  try {
+    const adminEmail = requiredEnv('ADMIN_EMAIL')
+    const adminPassword = requiredEnv('ADMIN_PASSWORD')
+    const sellerEmail = requiredEnv('SELLER_EMAIL')
+    const sellerPassword = requiredEnv('SELLER_PASSWORD')
 
-  await prisma.user.upsert({
-    where: { email: sellerEmail },
-    update: {},
-    create: {
-      email: sellerEmail,
-      password: await bcrypt.hash(sellerPassword, 10),
-      role: Role.SELLER,
-    },
-  })
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: {},
+      create: {
+        email: adminEmail,
+        password: await bcrypt.hash(adminPassword, 10),
+        role: Role.ADMIN,
+      },
+    })
 
-  console.log('✅ Seeded: admin + seller accounts')
+    await prisma.user.upsert({
+      where: { email: sellerEmail },
+      update: {},
+      create: {
+        email: sellerEmail,
+        password: await bcrypt.hash(sellerPassword, 10),
+        role: Role.SELLER,
+      },
+    })
+
+    console.log('Seeded admin and seller accounts')
+  } finally {
+    await prisma.$disconnect()
+  }
 }
 
 main()
-  .catch(console.error)
-  .finally(() => prisma.$disconnect())
+  .catch((error: unknown) => {
+    console.error('Seed failed:', error)
+    process.exitCode = 1
+  })

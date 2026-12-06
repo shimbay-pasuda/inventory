@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { revalidatePath } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { createStockBatchSchema } from '@/schemas/stock.schema'
+import { invalidateCacheTags } from '@/lib/cache'
 
 export async function POST(req: NextRequest) {
   const session = await auth()
@@ -15,24 +15,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: body.error.flatten() }, { status: 400 })
   }
 
-  const { productId, purchasePrice, quantity, sellingPrice } = body.data
+  const { productId, purchasePrice, quantity, sellingPrice, shipmentId: inputShipmentId } = body.data
 
   const product = await prisma.product.findUnique({ where: { id: productId } })
   if (!product) return NextResponse.json({ error: 'Product not found' }, { status: 404 })
 
-  const [batch] = await prisma.$transaction([
-    prisma.stockBatch.create({
-      data: { productId, purchasePrice, quantity, remainingQuantity: quantity },
-    }),
-    prisma.product.update({
+  const result = await prisma.$transaction(async (tx) => {
+    // Create a new shipment if none provided
+    let shipmentId = inputShipmentId
+    if (!shipmentId) {
+      const shipment = await tx.shipment.create({ data: {} })
+      shipmentId = shipment.id
+    }
+
+    const batch = await tx.stockBatch.create({
+      data: { productId, purchasePrice, quantity, remainingQuantity: quantity, shipmentId },
+    })
+
+    await tx.product.update({
       where: { id: productId },
       data: { sellingPrice },
-    }),
-  ])
+    })
 
-  revalidatePath('/admin', 'layout')
-  revalidatePath('/sell', 'layout')
-  return NextResponse.json(batch, { status: 201 })
+    return { batch, shipmentId }
+  })
+
+  invalidateCacheTags('products', 'stock', 'dashboard')
+  return NextResponse.json(result, { status: 201 })
 }
 
 export async function GET(req: NextRequest) {
@@ -42,7 +51,7 @@ export async function GET(req: NextRequest) {
   }
 
   const batches = await prisma.stockBatch.findMany({
-    include: { product: { select: { name: true } } },
+    include: { product: { select: { id: true, name: true, sellingPrice: true } } },
     orderBy: { receivedAt: 'desc' },
   })
 

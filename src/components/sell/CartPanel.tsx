@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useCart } from '@/store/cart'
 import { Button } from '@/components/ui/button'
@@ -13,14 +12,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { connectQZ, getQZStatus, printReceipt, type SaleData } from '@/lib/print'
 
-export function CartPanel() {
+export function CartPanel({ onSaleComplete }: { onSaleComplete?: () => void }) {
   const { items, paymentMethod, updateQuantity, removeItem, setPaymentMethod, clear, total } =
     useCart()
-  const router = useRouter()
   const [isPending, setIsPending] = useState(false)
   const [showPayModal, setShowPayModal] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [debtorName, setDebtorName] = useState('')
+  const [debtorPhone, setDebtorPhone] = useState('+998')
   useEffect(() => setMounted(true), [])
 
   const handleSubmit = async () => {
@@ -28,6 +29,11 @@ export function CartPanel() {
     setIsPending(true)
 
     try {
+      if (paymentMethod === 'DEBT') {
+        if (!debtorName.trim()) { toast.error('Введите имя должника'); setIsPending(false); return }
+        if (!/^\+998\d{9}$/.test(debtorPhone)) { toast.error('Номер: +998XXXXXXXXX'); setIsPending(false); return }
+      }
+
       const res = await fetch('/api/sales', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -35,18 +41,36 @@ export function CartPanel() {
           items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
           paymentMethod,
           idempotencyKey: crypto.randomUUID(),
+          ...(paymentMethod === 'DEBT' && { debtorName: debtorName.trim(), debtorPhone }),
         }),
       })
 
+      const responseData = (await res.json()) as SaleData & { error?: string }
+
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string }
-        throw new Error(data.error ?? 'Ошибка при оформлении продажи')
+        throw new Error(responseData.error ?? 'Ошибка при оформлении продажи')
       }
 
+      const sale = responseData
+
       clear()
+      setDebtorName('')
+      setDebtorPhone('+998')
       setShowPayModal(false)
       toast.success('Продажа оформлена ✓')
-      router.refresh() // reload server components to get fresh stock counts
+      onSaleComplete?.()
+
+      // Attempt to print the receipt — never blocks or fails the sale.
+      void (async () => {
+        try {
+          if (getQZStatus() !== 'connected') {
+            await connectQZ()
+          }
+          await printReceipt(sale)
+        } catch {
+          toast.warning('Принтер не подключён — чек не напечатан', { duration: 5000 })
+        }
+      })()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Произошла ошибка')
     } finally {
@@ -155,7 +179,7 @@ export function CartPanel() {
             </div>
 
             {/* Payment method */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setPaymentMethod('CASH')}
                 className={cn(
@@ -180,7 +204,49 @@ export function CartPanel() {
                 <span className="text-xl">💳</span>
                 <span>Перевод</span>
               </button>
+              <button
+                onClick={() => setPaymentMethod('DEBT')}
+                className={cn(
+                  'h-14 rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 text-sm font-medium transition-colors',
+                  paymentMethod === 'DEBT'
+                    ? 'border-red-500 bg-red-50 text-red-700'
+                    : 'border-border hover:border-red-300'
+                )}
+              >
+                <span className="text-xl">📋</span>
+                <span>В долг</span>
+              </button>
             </div>
+
+            {/* Debtor form */}
+            {paymentMethod === 'DEBT' && (
+              <div className="space-y-2 p-3 bg-red-50 rounded-xl border border-red-100">
+                <div>
+                  <label className="text-xs font-medium text-red-700 block mb-1">Имя</label>
+                  <input
+                    type="text"
+                    value={debtorName}
+                    onChange={(e) => setDebtorName(e.target.value)}
+                    placeholder="Имя покупателя"
+                    className="w-full h-9 px-3 text-sm rounded-lg border border-red-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-300"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-red-700 block mb-1">Телефон</label>
+                  <input
+                    type="tel"
+                    value={debtorPhone}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      if (v.startsWith('+998')) setDebtorPhone(v)
+                      else if (v === '' || v === '+') setDebtorPhone('+998')
+                    }}
+                    placeholder="+998901234567"
+                    className="w-full h-9 px-3 text-sm rounded-lg border border-red-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-300 font-mono"
+                  />
+                </div>
+              </div>
+            )}
 
             <Button
               onClick={handleSubmit}

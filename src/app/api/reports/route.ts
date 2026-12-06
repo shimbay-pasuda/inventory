@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { DEAD_STOCK_DAYS } from '@/config/constants'
-
-const reportsQuerySchema = z.object({
-  from: z.string().optional(),
-  to: z.string().optional(),
-})
+import { dateRangeQuerySchema } from '@/schemas/date-range.schema'
 
 export async function GET(req: NextRequest) {
   const session = await auth()
@@ -15,7 +10,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const query = reportsQuerySchema.safeParse({
+  const query = dateRangeQuerySchema.safeParse({
     from: req.nextUrl.searchParams.get('from') ?? undefined,
     to: req.nextUrl.searchParams.get('to') ?? undefined,
   })
@@ -32,54 +27,83 @@ export async function GET(req: NextRequest) {
   const deadStockCutoff = new Date()
   deadStockCutoff.setDate(deadStockCutoff.getDate() - DEAD_STOCK_DAYS)
 
-  const [sales, products, lastSalePerProduct] = await Promise.all([
+  const [sales, debtPayments, products, lastSaleByProductRows] = await Promise.all([
     prisma.sale.findMany({
       where: { createdAt: dateFilter },
-      include: { items: true },
+      include: {
+        items: true,
+        // Include returns so we can subtract them from turnover/profit
+        returns: { include: { items: true } },
+      },
+    }),
+    // Debt payments received in this period (real money in, even from old debts)
+    prisma.debtPayment.findMany({
+      where: { createdAt: dateFilter },
     }),
     prisma.product.findMany({
       include: { stockBatches: { select: { remainingQuantity: true } } },
       orderBy: { name: 'asc' },
     }),
-    // Most recent sale date per product for dead stock detection
-    prisma.saleItem.groupBy({
-      by: ['productId'],
-      _max: { id: true },
-    }),
+    prisma.$queryRaw<Array<{ productId: string; lastSaleAt: Date }>>`
+      SELECT item."productId", MAX(sale."createdAt") AS "lastSaleAt"
+      FROM "SaleItem" AS item
+      INNER JOIN "Sale" AS sale ON sale."id" = item."saleId"
+      GROUP BY item."productId"
+    `,
   ])
 
-  // Build last-sale-date map
-  const lastSaleIds = lastSalePerProduct.map((r) => r._max.id).filter(Boolean) as string[]
-  const lastSaleItems = lastSaleIds.length
-    ? await prisma.saleItem.findMany({
-        where: { id: { in: lastSaleIds } },
-        select: { productId: true, sale: { select: { createdAt: true } } },
-      })
-    : []
-  const lastSaleByProduct = new Map(lastSaleItems.map((i) => [i.productId, i.sale.createdAt]))
+  const lastSaleByProduct = new Map(
+    lastSaleByProductRows.map((row) => [row.productId, row.lastSaleAt])
+  )
 
-  // Turnover, profit, payment split, daily margin
   let turnover = 0
   let profit = 0
   let cashTotal = 0
   let transferTotal = 0
+  let debtTotal = 0  // new DEBT sales (net of returns) in this period
   const dailyMarginMap: Record<string, { revenue: number; cost: number }> = {}
 
   for (const sale of sales) {
-    const saleCost = sale.items.reduce(
-      (sum, item) => sum + item.purchasePriceAtSale * item.quantity,
-      0
-    )
-    turnover += sale.totalAmount
-    profit += sale.totalAmount - saleCost
+    const saleCost = sale.items.reduce((sum, item) => sum + item.purchaseCostAtSale, 0)
 
-    if (sale.paymentMethod === 'CASH') cashTotal += sale.totalAmount
-    else transferTotal += sale.totalAmount
+    // Calculate what was returned from this sale (revenue and cost)
+    let returnedRevenue = 0
+    let returnedCost = 0
+    for (const ret of sale.returns) {
+      for (const retItem of ret.items) {
+        const saleItem = sale.items.find((i) => i.id === retItem.saleItemId)
+        if (!saleItem) continue
+        // Per-unit average cost (Q5 acknowledged as acceptable approximation)
+        const perUnitCost = saleItem.quantity > 0
+          ? saleItem.purchaseCostAtSale / saleItem.quantity
+          : 0
+        returnedRevenue += retItem.quantity * saleItem.sellingPriceAtSale
+        returnedCost += retItem.quantity * perUnitCost
+      }
+    }
+
+    const netRevenue = sale.totalAmount - returnedRevenue
+    const netCost = saleCost - returnedCost
+
+    turnover += netRevenue
+    profit += netRevenue - netCost
+
+    // Cash/transfer split — DEBT goes to debtTotal, NOT transferTotal
+    if (sale.paymentMethod === 'CASH') cashTotal += netRevenue
+    else if (sale.paymentMethod === 'TRANSFER') transferTotal += netRevenue
+    else debtTotal += netRevenue  // DEBT
 
     const day = sale.createdAt.toISOString().slice(0, 10)
     if (!dailyMarginMap[day]) dailyMarginMap[day] = { revenue: 0, cost: 0 }
-    dailyMarginMap[day].revenue += sale.totalAmount
-    dailyMarginMap[day].cost += saleCost
+    dailyMarginMap[day].revenue += netRevenue
+    dailyMarginMap[day].cost += netCost
+  }
+
+  // Debt payments received in this period count as real cash/transfer income
+  for (const payment of debtPayments) {
+    if (payment.paymentMethod === 'CASH') cashTotal += payment.amount
+    else if (payment.paymentMethod === 'TRANSFER') transferTotal += payment.amount
+    // Note: debt payments don't add to turnover (already counted when the sale happened)
   }
 
   // Stock levels + dead stock
@@ -101,7 +125,14 @@ export async function GET(req: NextRequest) {
     .sort((a, b) => a.date.localeCompare(b.date))
 
   return NextResponse.json({
-    summary: { turnover, profit, cashTotal, transferTotal, salesCount: sales.length },
+    summary: {
+      turnover,
+      profit,
+      cashTotal,
+      transferTotal,
+      debtTotal,
+      salesCount: sales.length,
+    },
     dailyMargin,
     deadStock,
     stockLevels,

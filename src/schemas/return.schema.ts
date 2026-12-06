@@ -9,6 +9,9 @@ export const createReturnSchema = z.object({
       })
     )
     .min(1),
-})
+}).refine(
+  ({ items }) => new Set(items.map((item) => item.saleItemId)).size === items.length,
+  { message: 'Duplicate saleItemId in items', path: ['items'] }
+)
 
 export type CreateReturnDto = z.infer<typeof createReturnSchema>

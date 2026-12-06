@@ -24,7 +24,7 @@ export type SaleWithItems = {
     productName: string
     quantity: number
     sellingPriceAtSale: number
-    purchasePriceAtSale: number
+    purchaseCostAtSale: number
   }>
 }
 

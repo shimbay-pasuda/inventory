@@ -21,6 +21,9 @@ export async function GET(
   })
 
   if (!sale) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if (session.user.role !== 'ADMIN' && sale.sellerId !== session.user.id) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
 
   return NextResponse.json(sale)
 }

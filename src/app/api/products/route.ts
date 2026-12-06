@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { createProductSchema, productQuerySchema } from '@/schemas/product.schema'
 import { MAX_SEARCH_RESULTS } from '@/config/constants'
 import type { ProductWithStock } from '@/types'
+import { invalidateCacheTags } from '@/lib/cache'
 
 export async function GET(req: NextRequest) {
   const session = await auth()
@@ -49,5 +50,6 @@ export async function POST(req: NextRequest) {
   }
 
   const product = await prisma.product.create({ data: body.data })
+  invalidateCacheTags('products', 'stock', 'dashboard')
   return NextResponse.json(product, { status: 201 })
 }

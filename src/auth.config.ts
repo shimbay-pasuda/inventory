@@ -1,8 +1,7 @@
 import type { NextAuthConfig } from 'next-auth'
 import type { Role } from '@prisma/client'
 
-// Edge-compatible auth config — no Prisma, no Node-only modules
-// Used in proxy.ts (Edge Runtime)
+// Keep proxy authentication independent from the database-backed credentials provider.
 export const authConfig: NextAuthConfig = {
   pages: { signIn: '/login' },
   callbacks: {

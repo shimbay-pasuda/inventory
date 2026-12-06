@@ -4,11 +4,11 @@ import type { CartItem } from '@/types'
 
 type CartStore = {
   items: CartItem[]
-  paymentMethod: 'CASH' | 'TRANSFER'
+  paymentMethod: 'CASH' | 'TRANSFER' | 'DEBT'
   addItem: (item: Omit<CartItem, 'quantity'>) => void
   removeItem: (productId: string) => void
   updateQuantity: (productId: string, quantity: number) => void
-  setPaymentMethod: (method: 'CASH' | 'TRANSFER') => void
+  setPaymentMethod: (method: 'CASH' | 'TRANSFER' | 'DEBT') => void
   clear: () => void
   total: () => number
 }

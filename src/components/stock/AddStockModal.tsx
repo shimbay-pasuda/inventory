@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,10 +13,24 @@ type SelectedProduct =
   | { type: 'existing'; product: ProductWithStock }
   | { type: 'new'; name: string }
 
-export function AddStockModal() {
-  const router = useRouter()
-  const [open, setOpen] = useState(false)
+type Props = {
+  onSuccess?: () => void
+  /** If provided, opens modal immediately and adds to this existing shipment */
+  initialShipmentId?: string
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function AddStockModal({ onSuccess, initialShipmentId, open: controlledOpen, onOpenChange }: Props) {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const setOpen = (v: boolean) => {
+    if (onOpenChange) onOpenChange(v)
+    else setInternalOpen(v)
+  }
   const [submitting, setSubmitting] = useState(false)
+  const [currentShipmentId, setCurrentShipmentId] = useState<string | null>(initialShipmentId ?? null)
+  const [addedCount, setAddedCount] = useState(0)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<ProductWithStock[]>([])
@@ -81,7 +94,7 @@ export function AddStockModal() {
     setDropdownOpen(false)
   }
 
-  function reset() {
+  function reset(fullReset = false) {
     setSearchQuery('')
     setSearchResults([])
     setDropdownOpen(false)
@@ -90,6 +103,10 @@ export function AddStockModal() {
     setPurchasePrice('')
     setSellingPrice('')
     setSubmitting(false)
+    if (fullReset) {
+      setCurrentShipmentId(null)
+      setAddedCount(0)
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -128,33 +145,48 @@ export function AddStockModal() {
       const res = await fetch('/api/stock', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, quantity: qtyNum, purchasePrice: purchaseNum, sellingPrice: sellingNum }),
+        body: JSON.stringify({
+          productId, quantity: qtyNum, purchasePrice: purchaseNum, sellingPrice: sellingNum,
+          ...(currentShipmentId && { shipmentId: currentShipmentId }),
+        }),
       })
 
       if (!res.ok) {
-        const err = await res.json()
+        const err = await res.json().catch(() => ({}))
         toast.error(err?.error ?? 'Ошибка добавления прихода')
         return
       }
 
-      toast.success('Товар добавлен')
-      setOpen(false)
+      const created = await res.json()
+      if (created.shipmentId) setCurrentShipmentId(created.shipmentId)
+      setAddedCount((n) => n + 1)
+
+      toast.success('Товар добавлен — можно добавить ещё')
       reset()
-      router.refresh()
+      onSuccess?.()
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset() }}>
-      <DialogTrigger className={buttonVariants()}>
-        <Plus className="size-4 mr-2" />
-        Добавить приход
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(true) }}>
+      {controlledOpen === undefined && (
+        <DialogTrigger className={buttonVariants()}>
+          <Plus className="size-4 mr-2" />
+          Добавить приход
+        </DialogTrigger>
+      )}
+      <DialogContent className="sm:max-w-xl!">
         <DialogHeader>
-          <DialogTitle>Добавить приход товара</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            Добавить приход
+            {addedCount > 0 && (
+              <span className="text-sm font-normal text-gray-500">
+                — добавлено {addedCount} поз.
+              </span>
+            )}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
@@ -258,7 +290,7 @@ export function AddStockModal() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => { setOpen(false); reset() }}
+              onClick={() => { setOpen(false); reset(true) }}
               disabled={submitting}
             >
               Отмена
