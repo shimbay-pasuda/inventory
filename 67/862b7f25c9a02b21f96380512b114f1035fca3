@@ -1,0 +1,19 @@
+prisma.config.ts
+  s_5300cf5bdc5443::t_c7148c0a10c095 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "67862b7f25c9a02b21f96380512b114f1035fca3",
+  "prompts": {},
+  "sessions": {
+    "s_5300cf5bdc5443": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_5300cf5bdc5443",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
