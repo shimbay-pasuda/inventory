@@ -7,6 +7,7 @@ import { authConfig } from '@/auth.config'
 // Full auth config — Node.js runtime only (includes Prisma)
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {
