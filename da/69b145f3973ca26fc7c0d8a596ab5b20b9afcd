@@ -1,0 +1,19 @@
+package.json
+  s_60dfc3664e6a84::t_21965b341e002d 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "da69b145f3973ca26fc7c0d8a596ab5b20b9afcd",
+  "prompts": {},
+  "sessions": {
+    "s_60dfc3664e6a84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_60dfc3664e6a84",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
