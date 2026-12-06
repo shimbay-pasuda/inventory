@@ -1,0 +1,19 @@
+src/lib/auth.ts
+  s_85344548a60431::t_091437725c57d7 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fbf5d66ccef7bede505983396e53c963797ad4c",
+  "prompts": {},
+  "sessions": {
+    "s_85344548a60431": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_85344548a60431",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
