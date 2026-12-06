@@ -3,8 +3,6 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { authConfig } from '@/auth.config'
 
-const ALLOWED_ORIGIN = process.env.NEXTAUTH_URL ?? 'http://localhost:3000'
-
 function isMutatingMethod(method: string) {
   return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
 }
@@ -17,6 +15,8 @@ export default auth((req: NextRequest & { auth: unknown }) => {
   if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth')) {
     if (!isMutatingMethod(req.method)) return NextResponse.next()
 
+    // Use the app's own origin — works on localhost, Vercel, any domain
+    const appOrigin = req.nextUrl.origin
     const requestOrigin = req.headers.get('origin')
     let requestOriginValue: string | null = null
     try {
@@ -25,7 +25,7 @@ export default auth((req: NextRequest & { auth: unknown }) => {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    if (requestOriginValue && requestOriginValue !== new URL(ALLOWED_ORIGIN).origin) {
+    if (requestOriginValue && requestOriginValue !== appOrigin) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
