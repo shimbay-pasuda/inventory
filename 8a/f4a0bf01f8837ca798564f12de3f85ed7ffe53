@@ -1,0 +1,27 @@
+src/app/(seller)/sell/debts/page.tsx
+  s_eb39ad126cf0a5::t_185b8dfffb2b1b 1-272
+src/app/api/debts/[id]/payment/route.ts
+  s_eb39ad126cf0a5::t_a95c544736252e 10
+src/app/api/debts/[id]/route.ts
+  s_eb39ad126cf0a5::t_c7377949b11595 10
+src/app/api/debts/route.ts
+  s_eb39ad126cf0a5::t_259b1b08f144a7 7
+src/components/sell/SellerHeader.tsx
+  s_eb39ad126cf0a5::t_6db84bc9fe3fec 5-6,54-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8af4a0bf01f8837ca798564f12de3f85ed7ffe53",
+  "prompts": {},
+  "sessions": {
+    "s_eb39ad126cf0a5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f5e9e3db-58b2-4daa-8617-bb779a471187",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
