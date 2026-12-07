@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
-import { LogOut } from 'lucide-react'
+import { LogOut, Wallet } from 'lucide-react'
+import Link from 'next/link'
 import { connectQZ, getQZStatus, type QZStatus } from '@/lib/print'
 
 export function SellerHeader() {
@@ -49,6 +50,14 @@ export function SellerHeader() {
         />
         <span className="text-xs text-muted-foreground hidden sm:inline">Принтер</span>
       </div>
+
+      <Link
+        href="/sell/debts"
+        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <Wallet className="size-4" />
+        Долги
+      </Link>
 
       <span className="text-sm text-muted-foreground">{session?.user?.email ?? ''}</span>
       <button
