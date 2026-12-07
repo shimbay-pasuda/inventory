@@ -1,0 +1,25 @@
+src/app/(admin)/admin/debts/page.tsx
+  s_a4ebdfdc302a0f::t_755fb6d9b24c2e 1,5-7
+src/components/debts/DebtsContent.tsx
+  s_a4ebdfdc302a0f::t_293c04da294ebf 9,11,37,41,45,77,79-80,93,103-108,110,121,126,129,138,144,147-152,155-161,170,172,174-179,181,183-187,189-215,217-260,263,266,268-272,276
+src/components/debts/SellerDebtsDialog.tsx
+  s_a4ebdfdc302a0f::t_accb223d7ee877 1-33
+src/components/sell/SellerHeader.tsx
+  s_a4ebdfdc302a0f::t_e4b1aa77dca681 5,7,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "090f3a95d27e8f4baadd1a0315b9f7ab0093fb5b",
+  "prompts": {},
+  "sessions": {
+    "s_a4ebdfdc302a0f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_a4ebdfdc302a0f",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
