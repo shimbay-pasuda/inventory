@@ -26,7 +26,15 @@ type DebtRow = {
   isPaid: boolean
   paidAt: string | null
   createdAt: string
-  sale: { createdAt: string; totalAmount: number }
+  sale: {
+    createdAt: string
+    totalAmount: number
+    items: Array<{
+      quantity: number
+      sellingPriceAtSale: number
+      product: { name: string }
+    }>
+  }
   payments: DebtPayment[]
 }
 
@@ -49,6 +57,7 @@ export function DebtsContent() {
   const [payAmount, setPayAmount] = useState('')
   const [payMethod, setPayMethod] = useState<'CASH' | 'TRANSFER'>('CASH')
   const [submitting, setSubmitting] = useState(false)
+  const [showItems, setShowItems] = useState(false)
 
   const { data: debts = [], isLoading } = useQuery<DebtRow[]>({
     queryKey: ['debts'],
@@ -69,6 +78,7 @@ export function DebtsContent() {
     setModalDebt(null)
     setPayAmount('')
     setPayMethod('CASH')
+    setShowItems(false)
   }
 
   async function submitPayment() {
@@ -182,10 +192,29 @@ export function DebtsContent() {
           {modalDebt && (
             <div className="space-y-4">
               {/* Summary row */}
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Общая сумма</span>
-                <span className="font-semibold">{fmt(modalDebt.amount)}</span>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-500">Итого</span>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowItems((v) => !v)}
+                    className="text-xs text-blue-500 hover:text-blue-700 underline-offset-2 hover:underline"
+                  >
+                    {showItems ? 'Скрыть товары' : 'Что купил?'}
+                  </button>
+                  <span className="font-semibold">{fmt(modalDebt.amount)}</span>
+                </div>
               </div>
+
+              {showItems && (
+                <div className="space-y-1 bg-gray-50 rounded-lg px-3 py-2">
+                  {modalDebt.sale.items.map((item, i) => (
+                    <div key={i} className="flex justify-between text-sm">
+                      <span className="text-gray-700">{item.product.name} × {item.quantity}</span>
+                      <span className="text-gray-500 tabular-nums">{fmt(item.sellingPriceAtSale * item.quantity)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Payment history */}
               {modalDebt.payments.length > 0 && (

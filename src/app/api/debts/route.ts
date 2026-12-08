@@ -10,7 +10,19 @@ export async function GET() {
 
   const debts = await prisma.debt.findMany({
     include: {
-      sale: { select: { createdAt: true, totalAmount: true } },
+      sale: {
+        select: {
+          createdAt: true,
+          totalAmount: true,
+          items: {
+            select: {
+              quantity: true,
+              sellingPriceAtSale: true,
+              product: { select: { name: true } },
+            },
+          },
+        },
+      },
       payments: true,
     },
     orderBy: [{ isPaid: 'asc' }, { createdAt: 'desc' }],
