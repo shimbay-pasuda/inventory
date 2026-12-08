@@ -16,9 +16,26 @@ export async function GET() {
           totalAmount: true,
           items: {
             select: {
+              id: true,
               quantity: true,
               sellingPriceAtSale: true,
               product: { select: { name: true } },
+            },
+          },
+          returns: {
+            select: {
+              createdAt: true,
+              items: {
+                select: {
+                  quantity: true,
+                  saleItem: {
+                    select: {
+                      sellingPriceAtSale: true,
+                      product: { select: { name: true } },
+                    },
+                  },
+                },
+              },
             },
           },
         },

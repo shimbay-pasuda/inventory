@@ -18,6 +18,16 @@ type DebtPayment = {
   createdAt: string
 }
 
+type SaleReturnItem = {
+  quantity: number
+  saleItem: { sellingPriceAtSale: number; product: { name: string } }
+}
+
+type SaleReturn = {
+  createdAt: string
+  items: SaleReturnItem[]
+}
+
 type DebtRow = {
   id: string
   debtorName: string
@@ -29,11 +39,8 @@ type DebtRow = {
   sale: {
     createdAt: string
     totalAmount: number
-    items: Array<{
-      quantity: number
-      sellingPriceAtSale: number
-      product: { name: string }
-    }>
+    items: Array<{ id: string; quantity: number; sellingPriceAtSale: number; product: { name: string } }>
+    returns: SaleReturn[]
   }
   payments: DebtPayment[]
 }
@@ -216,40 +223,86 @@ export function DebtsContent() {
                 </div>
               )}
 
-              {/* Payment history */}
-              {modalDebt.payments.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">История платежей</p>
+              {/* Unified timeline: original sale + returns + payments */}
+              {(() => {
+                // Build timeline events
+                type Event =
+                  | { kind: 'sale'; date: string; amount: number }
+                  | { kind: 'return'; date: string; amount: number; items: string }
+                  | { kind: 'payment'; date: string; amount: number; method: string }
+
+                const events: Event[] = []
+
+                // Original sale
+                events.push({ kind: 'sale', date: modalDebt.sale.createdAt, amount: modalDebt.sale.totalAmount })
+
+                // Returns
+                for (const ret of modalDebt.sale.returns) {
+                  const returnAmt = ret.items.reduce(
+                    (s, i) => s + i.quantity * i.saleItem.sellingPriceAtSale, 0
+                  )
+                  const itemNames = ret.items
+                    .map((i) => `${i.saleItem.product.name} ×${i.quantity}`)
+                    .join(', ')
+                  events.push({ kind: 'return', date: ret.createdAt, amount: returnAmt, items: itemNames })
+                }
+
+                // Payments
+                for (const p of modalDebt.payments) {
+                  events.push({ kind: 'payment', date: p.createdAt, amount: p.amount, method: p.paymentMethod === 'CASH' ? 'Наличные' : 'Перевод' })
+                }
+
+                events.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+
+                if (events.length <= 1) return null // only the sale itself, nothing interesting yet
+
+                return (
                   <div className="space-y-1.5">
-                    {[...modalDebt.payments]
-                      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-                      .map((p) => (
-                        <div key={p.id} className="flex items-center justify-between text-sm bg-gray-50 rounded-lg px-3 py-2">
-                          <div>
-                            <span className="text-gray-700 font-medium">{fmt(p.amount)}</span>
-                            <span className="text-gray-400 ml-2 text-xs">
-                              {p.paymentMethod === 'CASH' ? 'Наличные' : 'Перевод'}
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">История</p>
+                    {events.map((e, i) => (
+                      <div key={i} className={`flex items-start justify-between text-sm rounded-lg px-3 py-2 gap-2 ${
+                        e.kind === 'sale' ? 'bg-gray-50' :
+                        e.kind === 'return' ? 'bg-amber-50' : 'bg-emerald-50'
+                      }`}>
+                        <div className="min-w-0">
+                          {e.kind === 'sale' && (
+                            <span className="text-gray-600">Продажа</span>
+                          )}
+                          {e.kind === 'return' && (
+                            <span className="text-amber-700">
+                              Возврат
+                              {e.items && <span className="text-amber-500 font-normal ml-1 text-xs">{e.items}</span>}
                             </span>
-                          </div>
-                          <span className="text-xs text-gray-400">
-                            {new Date(p.createdAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}{' '}
-                            {new Date(p.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
-                          </span>
+                          )}
+                          {e.kind === 'payment' && (
+                            <span className="text-emerald-700">
+                              Оплата <span className="text-emerald-500 text-xs font-normal">{(e as { method: string }).method}</span>
+                            </span>
+                          )}
                         </div>
-                      ))}
+                        <div className="text-right shrink-0">
+                          <span className={`font-medium tabular-nums ${
+                            e.kind === 'return' ? 'text-amber-700' :
+                            e.kind === 'payment' ? 'text-emerald-700' : 'text-gray-700'
+                          }`}>
+                            {e.kind === 'return' ? '−' : e.kind === 'payment' ? '−' : ''}{fmt(e.amount)}
+                          </span>
+                          <div className="text-xs text-gray-400">
+                            {new Date(e.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}{' '}
+                            {new Date(e.date).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="flex justify-between text-sm pt-1">
-                    <span className="text-gray-500">Оплачено</span>
-                    <span className="text-emerald-600 font-medium">{fmt(getTotalPaid(modalDebt))}</span>
-                  </div>
-                </div>
-              )}
+                )
+              })()}
 
               {!modalDebt.isPaid && (
                 <>
                   <Separator />
                   <div className="flex justify-between text-sm font-semibold">
-                    <span>Остаток</span>
+                    <span className="text-gray-500">К оплате</span>
                     <span className="text-red-600">{fmt(getRemaining(modalDebt))}</span>
                   </div>
 
