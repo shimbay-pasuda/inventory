@@ -1,0 +1,19 @@
+src/components/debts/SellerDebtsDialog.tsx
+  s_51ac72c14449dc::t_54c627a9f0ae27 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b6a7ea992fbbed769c536b8b26ba797c230f59cf",
+  "prompts": {},
+  "sessions": {
+    "s_51ac72c14449dc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_51ac72c14449dc",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
