@@ -1,0 +1,21 @@
+src/app/api/debts/route.ts
+  s_5ee02a1fb2224f::t_362e3113b936db 19,25-40
+src/components/debts/DebtsContent.tsx
+  s_5ee02a1fb2224f::t_d736cd0b750562 21-30,42-43,226-259,261-274,276-288,290-293,295-296,298-299,305
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e13e8bb59a302c1658abec749d6ee0e4ddc2a681",
+  "prompts": {},
+  "sessions": {
+    "s_5ee02a1fb2224f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_5ee02a1fb2224f",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
