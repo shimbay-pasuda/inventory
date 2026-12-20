@@ -1,0 +1,19 @@
+src/components/sell/CartPanel.tsx
+  s_281b6254806557::t_c798d396edd035 70-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "131668f5d12a6af7857e52f30e408e7fedd76e2a",
+  "prompts": {},
+  "sessions": {
+    "s_281b6254806557": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_281b6254806557",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
