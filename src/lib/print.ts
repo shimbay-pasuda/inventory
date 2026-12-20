@@ -119,7 +119,7 @@ async function doConnect(): Promise<void> {
     // Fetch QZ Tray's own self-signed certificate so "Remember this decision" works.
     // Falls back to empty string if the endpoint is unreachable.
     qz.security.setCertificatePromise((resolve) => {
-      fetch('https://localhost:8181/ssl-certificate/')
+      fetch('https://localhost:8181/cert/root-ca')
         .then((r) => r.text())
         .then((cert) => resolve(cert))
         .catch(() => resolve(''))
