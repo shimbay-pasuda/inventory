@@ -1,0 +1,19 @@
+src/lib/print.ts
+  s_299a318b494532::t_de7e627bd94de9 251,253,255-259,261,264,267-268,274-276,279,316
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "704399d9f8b3206ada90e1cfc0e520d9538c11e8",
+  "prompts": {},
+  "sessions": {
+    "s_299a318b494532": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_299a318b494532",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
