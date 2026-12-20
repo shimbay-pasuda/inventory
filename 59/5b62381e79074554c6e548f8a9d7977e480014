@@ -1,0 +1,19 @@
+src/lib/print.ts
+  s_90e84bf2056f64::t_635b8b1b284250 233-275,358,362,364
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "595b62381e79074554c6e548f8a9d7977e480014",
+  "prompts": {},
+  "sessions": {
+    "s_90e84bf2056f64": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_90e84bf2056f64",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
