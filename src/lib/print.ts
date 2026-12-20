@@ -2,6 +2,27 @@
 // Runs only in the browser — imported by client components only.
 // Edit store info in src/config/constants.ts
 
+// Public certificate — matches QZ_PRIVATE_KEY stored in Vercel env vars
+const QZ_CERTIFICATE = `-----BEGIN CERTIFICATE-----
+MIIDEzCCAfugAwIBAgIUKl2JytsEWKzNEc+zgT3CEoGVMKMwDQYJKoZIhvcNAQEL
+BQAwGTEXMBUGA1UEAwwOc2hpbWJheS1wb3N1ZGEwHhcNMjYxMjIwMTUyNDQ3WhcN
+MzYxMjE3MTUyNDQ3WjAZMRcwFQYDVQQDDA5zaGltYmF5LXBvc3VkYTCCASIwDQYJ
+KoZIhvcNAQEBBQADggEPADCCAQoCggEBAM40GgZpA53Dokb/5hDzECayu0imu771
+xuIHM1db071AJmpXkCh9/rqNBPTAOF2R2RdEquKy/7K4KB/hck1kPMvyR132rY9q
+hJHX/PaBJZlT7S7aXCCU0SWJTGTZITuNgqm5Zq32djp9/+/xqvnCiVpiyTyLiqBH
+DaFoYEZyJ+mZduiFVOsrAwkb3g+5kdnsjBs0U7PxcB+vH79Toq/lRx3bZbQFIE11
+dA8TTjrKTE2fYfyQTgvzXSdAh0f7u9IfaKhbhoVxJmQe/mQA3z0MpNgp2jM/Ox94
+0p18WnURMBYP59nu/n+anUWd2OhaUiI58qMSKRlcQDLisW9uFwN577UCAwEAAaNT
+MFEwHQYDVR0OBBYEFM9AU8PRBcLwbrrklo0mIx6ShfpSMB8GA1UdIwQYMBaAFM9A
+U8PRBcLwbrrklo0mIx6ShfpSMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
+BQADggEBAHiPUrq4PzfABfCC/iJ0zxVVBNKQ+NdQv+1/bM7rZGkNrOkRZ7Tl3tRB
+mkRMAtMRvA1H85skyWCDPRY8AgvRRe5vAJYkVFKd7v86x5VfxEEMHFmCrZHRBOmr
+XYZT70ROnAK7bskqHq5ICtu+QBecieX0NWAxAJX5QEzW66ohGMGMjC5NW+k7XW/c
+TwetovOaNrLy+ocHqLXW8DuxPkNh+Bs2hc3p08IjA0CVtyHy84eI8AT4yhOuQsDr
+4k/QCWfUPMmt3ZId0NNeBWqbBdYzeNSDhcO9jlsdgK99JdrIAPRJVXscd90N54Y4
+MBtOpTL3IrxYUrlkWUaltvpNl2EWq6c=
+-----END CERTIFICATE-----`
+
 declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -118,9 +139,19 @@ async function doConnect(): Promise<void> {
 
     // Fetch QZ Tray's own self-signed certificate so "Remember this decision" works.
     // Falls back to empty string if the endpoint is unreachable.
-    // Both callbacks are required by QZ Tray before connect() — empty string = no signing.
-    qz.security.setCertificatePromise((resolve) => resolve(''))
-    qz.security.setSignaturePromise(() => (resolve) => resolve(''))
+    // Provide our certificate so QZ Tray shows "Remember" as clickable.
+    qz.security.setCertificatePromise((resolve) => resolve(QZ_CERTIFICATE))
+    // Sign each request via server API — QZ Tray verifies signature against the cert.
+    qz.security.setSignaturePromise((hash) => (resolve) => {
+      fetch('/api/sign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hash }),
+      })
+        .then((r) => r.json())
+        .then((d: { signature: string }) => resolve(d.signature))
+        .catch(() => resolve(''))
+    })
     // Use insecure WebSocket (port 8182) — Chrome allows ws://localhost from HTTPS pages.
     await qz.websocket.connect({ usingSecure: false })
     _status = 'connected'
