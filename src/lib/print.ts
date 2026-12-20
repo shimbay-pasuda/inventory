@@ -230,6 +230,49 @@ function paymentLabel(method: string): string {
   return method
 }
 
+// ---------------------------------------------------------------------------
+// ESC/POS for 58mm thermal printer (32 chars wide)
+// ---------------------------------------------------------------------------
+const ESC = '\x1B'
+const GS = '\x1D'
+const LF = '\n'
+const W = 32
+
+function div(c: string) { return c.repeat(W) + LF }
+function center(t: string) {
+  const pad = Math.max(0, Math.floor((W - t.length) / 2))
+  return ' '.repeat(pad) + t + LF
+}
+
+function buildReceiptEscPos(sale: SaleData): string {
+  let r = ESC + '@'  // init
+  r += div('=')
+  r += center(RECEIPT_STORE_NAME.toUpperCase())
+  if (RECEIPT_TAGLINE) r += center(RECEIPT_TAGLINE)
+  if (RECEIPT_PHONE) r += center(RECEIPT_PHONE)
+  r += div('=')
+  r += `Дата: ${formatDate(sale.createdAt)}` + LF
+  r += div('-')
+  for (const item of sale.items) {
+    const price = typeof item.sellingPriceAtSale === 'string'
+      ? parseFloat(item.sellingPriceAtSale) : item.sellingPriceAtSale
+    const name = item.product.name.slice(0, 20)
+    const qty = `x${item.quantity}`
+    const total = `${fmt(price * item.quantity)}`
+    r += name + LF
+    r += ' '.repeat(W - qty.length - total.length) + qty + total + LF
+  }
+  r += div('-')
+  const totalStr = `${fmt(sale.totalAmount)} sum`
+  r += 'ИТОГО:' + ' '.repeat(W - 6 - totalStr.length) + totalStr + LF
+  r += div('=')
+  r += center(paymentLabel(sale.paymentMethod)) + LF
+  r += div('=')
+  r += LF + LF + LF
+  r += GS + 'V\x41\x00'  // cut
+  return r
+}
+
 function buildReceiptHtml(sale: SaleData): string {
   const itemRows = sale.items.map((item) => {
     const price = typeof item.sellingPriceAtSale === 'string'
@@ -312,14 +355,13 @@ export async function printReceipt(sale: SaleData): Promise<void> {
     throw new Error('QZ Tray is not connected')
   }
 
-  const printer = await qz.printers.getDefault()
-  const config = qz.configs.create(printer)
+  const config = qz.configs.create('XP-58IIT')
 
   await qz.print(config, [
     {
-      type: 'html',
+      type: 'raw',
       format: 'plain',
-      data: buildReceiptHtml(sale),
+      data: buildReceiptEscPos(sale),
     },
   ])
 }
