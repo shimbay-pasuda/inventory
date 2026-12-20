@@ -248,21 +248,22 @@ function buildReceiptHtml(sale: SaleData): string {
 <head>
 <meta charset="utf-8">
 <style>
+  @page { size: A4; margin: 15mm; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; font-size: 12px; width: 300px; margin: 0 auto; padding: 10px; }
+  body { font-family: Arial, sans-serif; font-size: 11pt; width: 100mm; }
   .center { text-align: center; }
-  .store-name { font-size: 16px; font-weight: bold; }
-  .divider { border-top: 1px dashed #000; margin: 6px 0; }
-  .divider-solid { border-top: 2px solid #000; margin: 6px 0; }
+  .store-name { font-size: 14pt; font-weight: bold; }
+  .divider { border-top: 1px dashed #000; margin: 4mm 0; }
+  .divider-solid { border-top: 2px solid #000; margin: 4mm 0; }
   table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 11px; padding-bottom: 4px; }
+  th { text-align: left; font-size: 9pt; padding-bottom: 2mm; }
   th:nth-child(2) { text-align: center; }
   th:nth-child(3) { text-align: right; }
-  td { padding: 2px 0; vertical-align: top; }
+  td { padding: 1mm 0; vertical-align: top; font-size: 10pt; }
   td:nth-child(2) { text-align: center; }
   td:nth-child(3) { text-align: right; white-space: nowrap; }
-  .total-row { font-weight: bold; font-size: 14px; }
-  .payment { font-size: 13px; }
+  .total-row { font-weight: bold; font-size: 12pt; }
+  .payment { font-size: 11pt; margin-top: 2mm; }
 </style>
 </head>
 <body>
@@ -310,7 +311,7 @@ export async function printReceipt(sale: SaleData): Promise<void> {
   }
 
   const printer = await qz.printers.getDefault()
-  const config = qz.configs.create(printer)
+  const config = qz.configs.create(printer, { scaleContent: false })
 
   await qz.print(config, [
     {
