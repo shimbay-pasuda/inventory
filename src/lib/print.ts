@@ -310,11 +310,7 @@ export async function printReceipt(sale: SaleData): Promise<void> {
   }
 
   const printer = await qz.printers.getDefault()
-  const config = qz.configs.create(printer, {
-    units: 'in',
-    size: { width: 4.15, height: 11 },
-    margins: { top: 0.3, right: 0.3, bottom: 0.3, left: 0.3 },
-  })
+  const config = qz.configs.create(printer)
 
   await qz.print(config, [
     {
