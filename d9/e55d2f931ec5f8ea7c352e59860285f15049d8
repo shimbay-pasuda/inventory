@@ -1,0 +1,21 @@
+src/app/api/sign/route.ts
+  s_3b13faf2b15b1c::t_892ab62f425830 1-19
+src/lib/print.ts
+  s_3b13faf2b15b1c::t_02b07fd033d1af 5-25,142-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9e55d2f931ec5f8ea7c352e59860285f15049d8",
+  "prompts": {},
+  "sessions": {
+    "s_3b13faf2b15b1c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_3b13faf2b15b1c",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
