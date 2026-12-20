@@ -118,15 +118,9 @@ async function doConnect(): Promise<void> {
 
     // Fetch QZ Tray's own self-signed certificate so "Remember this decision" works.
     // Falls back to empty string if the endpoint is unreachable.
-    qz.security.setCertificatePromise((resolve) => {
-      fetch('https://localhost:8181/cert/root-ca')
-        .then((r) => r.text())
-        .then((cert) => resolve(cert))
-        .catch(() => resolve(''))
-    })
-    qz.security.setSignaturePromise(() => (resolve) => resolve(''))
-
-    await qz.websocket.connect()
+    // Use insecure WebSocket (ws://localhost:8182) — Chrome allows ws://localhost
+    // from HTTPS pages because localhost is a trusted origin. No certs, no dialogs.
+    await qz.websocket.connect({ usingSecure: false })
     _status = 'connected'
   } catch (err) {
     _status = 'disconnected'
