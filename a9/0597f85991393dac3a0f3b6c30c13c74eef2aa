@@ -1,0 +1,19 @@
+src/lib/print.ts
+  s_cc56d5d47e3f01::t_7e8a8ae7639699 313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a90597f85991393dac3a0f3b6c30c13c74eef2aa",
+  "prompts": {},
+  "sessions": {
+    "s_cc56d5d47e3f01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_cc56d5d47e3f01",
+        "model": "unknown"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
