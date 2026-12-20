@@ -248,33 +248,35 @@ function buildReceiptHtml(sale: SaleData): string {
 <head>
 <meta charset="utf-8">
 <style>
-  @page { size: A4; margin: 15mm; }
+  @page { size: A4; margin: 20mm; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; font-size: 11pt; width: 100mm; }
+  body { font-family: Arial, sans-serif; font-size: 14pt; width: 170mm; }
   .center { text-align: center; }
-  .store-name { font-size: 14pt; font-weight: bold; }
-  .divider { border-top: 1px dashed #000; margin: 4mm 0; }
-  .divider-solid { border-top: 2px solid #000; margin: 4mm 0; }
+  .store-name { font-size: 20pt; font-weight: bold; }
+  .sub { font-size: 12pt; margin-top: 2mm; }
+  .divider { border-top: 1px dashed #000; margin: 5mm 0; }
+  .divider-solid { border-top: 2px solid #000; margin: 5mm 0; }
+  .date { font-size: 12pt; }
   table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 9pt; padding-bottom: 2mm; }
+  th { text-align: left; font-size: 12pt; padding-bottom: 3mm; }
   th:nth-child(2) { text-align: center; }
   th:nth-child(3) { text-align: right; }
-  td { padding: 1mm 0; vertical-align: top; font-size: 10pt; }
+  td { padding: 2mm 0; vertical-align: top; font-size: 13pt; }
   td:nth-child(2) { text-align: center; }
   td:nth-child(3) { text-align: right; white-space: nowrap; }
-  .total-row { font-weight: bold; font-size: 12pt; }
-  .payment { font-size: 11pt; margin-top: 2mm; }
+  .total-row td { font-weight: bold; font-size: 16pt; padding-top: 3mm; }
+  .payment { font-size: 14pt; margin-top: 3mm; }
 </style>
 </head>
 <body>
   <div class="center">
     <div class="store-name">${RECEIPT_STORE_NAME}</div>
-    ${RECEIPT_TAGLINE ? `<div>${RECEIPT_TAGLINE}</div>` : ''}
-    ${RECEIPT_PHONE ? `<div>${RECEIPT_PHONE}</div>` : ''}
-    ${RECEIPT_ADDRESS ? `<div>${RECEIPT_ADDRESS}</div>` : ''}
+    ${RECEIPT_TAGLINE ? `<div class="sub">${RECEIPT_TAGLINE}</div>` : ''}
+    ${RECEIPT_PHONE ? `<div class="sub">${RECEIPT_PHONE}</div>` : ''}
+    ${RECEIPT_ADDRESS ? `<div class="sub">${RECEIPT_ADDRESS}</div>` : ''}
   </div>
   <div class="divider-solid"></div>
-  <div>Дата: ${formatDate(sale.createdAt)}</div>
+  <div class="date">Дата: ${formatDate(sale.createdAt)}</div>
   <div class="divider"></div>
   <table>
     <thead>
@@ -311,7 +313,7 @@ export async function printReceipt(sale: SaleData): Promise<void> {
   }
 
   const printer = await qz.printers.getDefault()
-  const config = qz.configs.create(printer, { scaleContent: false })
+  const config = qz.configs.create(printer)
 
   await qz.print(config, [
     {
