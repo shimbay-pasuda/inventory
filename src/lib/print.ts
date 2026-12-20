@@ -116,10 +116,14 @@ async function doConnect(): Promise<void> {
       return
     }
 
-    // Allow unsigned connections — suitable for a local store environment.
-    // The cert/signature callbacks are required by the QZ Tray API; passing
-    // an empty string disables verification for development / trusted LAN use.
-    qz.security.setCertificatePromise((resolve) => resolve(''))
+    // Fetch QZ Tray's own self-signed certificate so "Remember this decision" works.
+    // Falls back to empty string if the endpoint is unreachable.
+    qz.security.setCertificatePromise((resolve) => {
+      fetch('https://localhost:8181/ssl-certificate/')
+        .then((r) => r.text())
+        .then((cert) => resolve(cert))
+        .catch(() => resolve(''))
+    })
     qz.security.setSignaturePromise(() => (resolve) => resolve(''))
 
     await qz.websocket.connect()
