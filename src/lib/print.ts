@@ -152,8 +152,9 @@ async function doConnect(): Promise<void> {
         .then((d: { signature: string }) => resolve(d.signature))
         .catch(() => resolve(''))
     })
-    // Use insecure WebSocket (port 8182) — Chrome allows ws://localhost from HTTPS pages.
-    await qz.websocket.connect({ usingSecure: false })
+    // Use secure WebSocket on HTTPS (enables Remember), insecure on HTTP (local dev)
+    const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:'
+    await qz.websocket.connect({ usingSecure: isHttps })
     _status = 'connected'
   } catch (err) {
     _status = 'disconnected'

@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   if (!privateKey) return NextResponse.json({ signature: '' })
 
   try {
-    const sign = createSign('SHA512')
+    const sign = createSign('SHA1')
     sign.update(hash)
     const signature = sign.sign(privateKey.replace(/\\n/g, '\n'), 'base64')
     return NextResponse.json({ signature })
