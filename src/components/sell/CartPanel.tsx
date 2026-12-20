@@ -67,8 +67,9 @@ export function CartPanel({ onSaleComplete }: { onSaleComplete?: () => void }) {
             await connectQZ()
           }
           await printReceipt(sale)
-        } catch {
-          toast.warning('Принтер не подключён — чек не напечатан', { duration: 5000 })
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err)
+          toast.warning(`Чек не напечатан: ${msg}`, { duration: 8000 })
         }
       })()
     } catch (err) {
