@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  transpilePackages: ['@point-of-sale/receipt-printer-encoder'],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -3,35 +3,52 @@
 import { useState, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { LogOut } from 'lucide-react'
-import { connectQZ, getQZStatus, type QZStatus } from '@/lib/print'
+import {
+  connectPrinter,
+  reconnectPrinter,
+  getPrinterStatus,
+  type PrinterStatus,
+} from '@/lib/print'
 import { SellerDebtsDialog } from '@/components/debts/SellerDebtsDialog'
 
 export function SellerHeader() {
   const { data: session } = useSession()
-  const [printerStatus, setPrinterStatus] = useState<QZStatus>('disconnected')
+  const [printerStatus, setPrinterStatus] = useState<PrinterStatus>('disconnected')
+  const [isConnecting, setIsConnecting] = useState(false)
 
   useEffect(() => {
-    // Attempt to connect to QZ Tray on mount (silently — never blocks the page)
-    connectQZ().catch(() => {})
+    // Silent reconnect on mount — no dialog if device was previously permitted
+    reconnectPrinter()
+      .then(() => setPrinterStatus(getPrinterStatus()))
+      .catch(() => {})
 
-    // Sync status immediately after the connect attempt settles
-    setPrinterStatus(getQZStatus())
-
-    // Poll the live WebSocket state every 3 seconds
+    // Poll live state every 3 seconds
     const interval = setInterval(() => {
-      setPrinterStatus(getQZStatus())
+      setPrinterStatus(getPrinterStatus())
     }, 3000)
 
     return () => clearInterval(interval)
   }, [])
 
-  const dotColor: Record<QZStatus, string> = {
+  async function handleConnect() {
+    setIsConnecting(true)
+    try {
+      await connectPrinter()
+      setPrinterStatus(getPrinterStatus())
+    } catch {
+      setPrinterStatus('disconnected')
+    } finally {
+      setIsConnecting(false)
+    }
+  }
+
+  const dotColor: Record<PrinterStatus, string> = {
     connected: 'bg-green-500',
     disconnected: 'bg-gray-400',
     connecting: 'bg-yellow-400',
   }
 
-  const statusLabel: Record<QZStatus, string> = {
+  const statusLabel: Record<PrinterStatus, string> = {
     connected: 'Принтер подключён',
     disconnected: 'Принтер не подключён',
     connecting: 'Подключение…',
@@ -39,17 +56,25 @@ export function SellerHeader() {
 
   return (
     <div className="flex items-center gap-3">
-      {/* QZ Tray printer status indicator */}
-      <div
-        className="flex items-center gap-1.5 cursor-default"
-        title={statusLabel[printerStatus]}
-      >
+      {/* Printer status indicator */}
+      <div className="flex items-center gap-1.5" title={statusLabel[printerStatus]}>
         <span
           className={`block size-2 rounded-full ${dotColor[printerStatus]}`}
           aria-label={statusLabel[printerStatus]}
         />
         <span className="text-xs text-muted-foreground hidden sm:inline">Принтер</span>
       </div>
+
+      {/* Connect button — only shown when disconnected */}
+      {printerStatus === 'disconnected' && (
+        <button
+          onClick={handleConnect}
+          disabled={isConnecting}
+          className="text-xs text-blue-600 hover:text-blue-800 transition-colors disabled:opacity-50"
+        >
+          {isConnecting ? 'Подключение…' : 'Подключить'}
+        </button>
+      )}
 
       <SellerDebtsDialog />
 

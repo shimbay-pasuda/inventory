@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import { connectQZ, getQZStatus, printReceipt, type SaleData } from '@/lib/print'
+import { getPrinterStatus, printReceipt, type SaleData } from '@/lib/print'
 
 export function CartPanel({ onSaleComplete }: { onSaleComplete?: () => void }) {
   const { items, paymentMethod, updateQuantity, removeItem, setPaymentMethod, clear, total } =
@@ -63,8 +63,8 @@ export function CartPanel({ onSaleComplete }: { onSaleComplete?: () => void }) {
       // Attempt to print the receipt — never blocks or fails the sale.
       void (async () => {
         try {
-          if (getQZStatus() !== 'connected') {
-            await connectQZ()
+          if (getPrinterStatus() !== 'connected') {
+            throw new Error('Принтер не подключён — нажмите «Подключить» в шапке')
           }
           await printReceipt(sale)
         } catch (err) {

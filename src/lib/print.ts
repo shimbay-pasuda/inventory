@@ -1,77 +1,21 @@
-// QZ Tray receipt printing for 80mm thermal printer
-// Runs only in the browser — imported by client components only.
-// Edit store info in src/config/constants.ts
+// WebUSB receipt printing for Xprinter XP-58IIT (58mm thermal, ESC/POS)
+// Client-only — never import from server components or API routes.
 
-// Public certificate — matches QZ_PRIVATE_KEY stored in Vercel env vars
-const QZ_CERTIFICATE = `-----BEGIN CERTIFICATE-----
-MIIDEzCCAfugAwIBAgIUKl2JytsEWKzNEc+zgT3CEoGVMKMwDQYJKoZIhvcNAQEL
-BQAwGTEXMBUGA1UEAwwOc2hpbWJheS1wb3N1ZGEwHhcNMjYxMjIwMTUyNDQ3WhcN
-MzYxMjE3MTUyNDQ3WjAZMRcwFQYDVQQDDA5zaGltYmF5LXBvc3VkYTCCASIwDQYJ
-KoZIhvcNAQEBBQADggEPADCCAQoCggEBAM40GgZpA53Dokb/5hDzECayu0imu771
-xuIHM1db071AJmpXkCh9/rqNBPTAOF2R2RdEquKy/7K4KB/hck1kPMvyR132rY9q
-hJHX/PaBJZlT7S7aXCCU0SWJTGTZITuNgqm5Zq32djp9/+/xqvnCiVpiyTyLiqBH
-DaFoYEZyJ+mZduiFVOsrAwkb3g+5kdnsjBs0U7PxcB+vH79Toq/lRx3bZbQFIE11
-dA8TTjrKTE2fYfyQTgvzXSdAh0f7u9IfaKhbhoVxJmQe/mQA3z0MpNgp2jM/Ox94
-0p18WnURMBYP59nu/n+anUWd2OhaUiI58qMSKRlcQDLisW9uFwN577UCAwEAAaNT
-MFEwHQYDVR0OBBYEFM9AU8PRBcLwbrrklo0mIx6ShfpSMB8GA1UdIwQYMBaAFM9A
-U8PRBcLwbrrklo0mIx6ShfpSMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEL
-BQADggEBAHiPUrq4PzfABfCC/iJ0zxVVBNKQ+NdQv+1/bM7rZGkNrOkRZ7Tl3tRB
-mkRMAtMRvA1H85skyWCDPRY8AgvRRe5vAJYkVFKd7v86x5VfxEEMHFmCrZHRBOmr
-XYZT70ROnAK7bskqHq5ICtu+QBecieX0NWAxAJX5QEzW66ohGMGMjC5NW+k7XW/c
-TwetovOaNrLy+ocHqLXW8DuxPkNh+Bs2hc3p08IjA0CVtyHy84eI8AT4yhOuQsDr
-4k/QCWfUPMmt3ZId0NNeBWqbBdYzeNSDhcO9jlsdgK99JdrIAPRJVXscd90N54Y4
-MBtOpTL3IrxYUrlkWUaltvpNl2EWq6c=
------END CERTIFICATE-----`
+import {
+  RECEIPT_STORE_NAME,
+  RECEIPT_TAGLINE,
+  RECEIPT_ADDRESS,
+} from '@/config/constants'
 
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    qz: QZTrayAPI
-  }
-}
-
-// ---------------------------------------------------------------------------
-// QZ Tray type surface (minimal — only what we use)
-// ---------------------------------------------------------------------------
-interface QZConfig {
-  _brand?: 'QZConfig' // nominal brand, never used at runtime
-}
-
-interface QZPrintData {
-  type: string
-  format: string
-  data: string
-}
-
-interface QZTrayAPI {
-  websocket: {
-    connect: (options?: Record<string, unknown>) => Promise<void>
-    disconnect: () => Promise<void>
-    isActive: () => boolean
-  }
-  security: {
-    setCertificatePromise: (
-      fn: (resolve: (cert: string) => void, reject: (err: unknown) => void) => void
-    ) => void
-    setSignaturePromise: (
-      fn: (
-        hash: string
-      ) => (resolve: (sig: string) => void, reject: (err: unknown) => void) => void
-    ) => void
-  }
-  printers: {
-    getDefault: () => Promise<string>
-  }
-  configs: {
-    create: (printer: string, options?: Record<string, unknown>) => QZConfig
-  }
-  print: (config: QZConfig, data: QZPrintData[]) => Promise<void>
-}
+// XP-58IIT USB identifiers confirmed via Zadig (VID 0483, PID 070B)
+const PRINTER_VID = 0x0483
+const PRINTER_PID = 0x070b
+const W = 32 // 58mm printer character width at standard font
 
 // ---------------------------------------------------------------------------
 // Public types
 // ---------------------------------------------------------------------------
-export type QZStatus = 'connected' | 'disconnected' | 'connecting'
+export type PrinterStatus = 'connected' | 'disconnected' | 'connecting'
 
 export type SaleData = {
   id: string
@@ -88,280 +32,222 @@ export type SaleData = {
 // ---------------------------------------------------------------------------
 // Module state
 // ---------------------------------------------------------------------------
-let _status: QZStatus = 'disconnected'
-let _connectPromise: Promise<void> | null = null
+let _device: USBDevice | null = null
+let _status: PrinterStatus = 'disconnected'
 
-function getQZ(): QZTrayAPI | null {
-  if (typeof window === 'undefined') return null
-  return window.qz ?? null
-}
-
-// ---------------------------------------------------------------------------
-// Script loading
-// ---------------------------------------------------------------------------
-function loadQZScript(): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    if (getQZ()) {
-      resolve()
-      return
-    }
-    // If a script tag is already in the DOM, wait for it
-    const existing = document.querySelector<HTMLScriptElement>('script[data-qz-tray]')
-    if (existing) {
-      if (getQZ()) { resolve(); return }
-      existing.addEventListener('load', () => resolve())
-      existing.addEventListener('error', () => reject(new Error('Failed to load QZ Tray script')))
-      return
-    }
-    const script = document.createElement('script')
-    script.src = 'https://cdn.jsdelivr.net/npm/qz-tray@2.2.4/qz-tray.js'
-    script.setAttribute('data-qz-tray', 'true')
-    script.onload = () => resolve()
-    script.onerror = () => reject(new Error('Failed to load QZ Tray script'))
-    document.head.appendChild(script)
-  })
-}
-
-// ---------------------------------------------------------------------------
-// Connection management
-// ---------------------------------------------------------------------------
-async function doConnect(): Promise<void> {
-  try {
-    await loadQZScript()
-
-    const qz = getQZ()
-    if (!qz) throw new Error('QZ Tray JS not available after script load')
-
-    if (qz.websocket.isActive()) {
-      _status = 'connected'
-      return
-    }
-
-    // Fetch QZ Tray's own self-signed certificate so "Remember this decision" works.
-    // Falls back to empty string if the endpoint is unreachable.
-    // Provide our certificate so QZ Tray shows "Remember" as clickable.
-    qz.security.setCertificatePromise((resolve) => resolve(QZ_CERTIFICATE))
-    // Sign each request via server API — QZ Tray verifies signature against the cert.
-    qz.security.setSignaturePromise((hash) => (resolve) => {
-      fetch('/api/sign', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hash }),
-      })
-        .then((r) => r.json())
-        .then((d: { signature: string }) => resolve(d.signature))
-        .catch(() => resolve(''))
-    })
-    // Use secure WebSocket on HTTPS (enables Remember), insecure on HTTP (local dev)
-    const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:'
-    await qz.websocket.connect({ usingSecure: isHttps })
-    _status = 'connected'
-  } catch (err) {
-    _status = 'disconnected'
-    throw err
-  } finally {
-    _connectPromise = null
-  }
-}
-
-/**
- * Connect to QZ Tray WebSocket. Idempotent — returns immediately if already
- * connected or if a connection attempt is already in progress (returns the
- * same promise so callers share it).
- */
-export async function connectQZ(): Promise<void> {
-  // Reuse an in-flight connection attempt
-  if (_connectPromise) return _connectPromise
-
-  // Already connected — verify the socket is still alive
-  const qz = getQZ()
-  if (qz?.websocket.isActive()) {
-    _status = 'connected'
-    return
-  }
-
-  _status = 'connecting'
-  _connectPromise = doConnect()
-  return _connectPromise
-}
-
-/**
- * Returns the current QZ Tray connection status.
- * Cross-checks with the live WebSocket state so stale 'connected' values are
- * corrected automatically.
- */
-export function getQZStatus(): QZStatus {
-  const qz = getQZ()
-  if (qz && _status === 'connected' && !qz.websocket.isActive()) {
-    _status = 'disconnected'
-  }
+export function getPrinterStatus(): PrinterStatus {
   return _status
 }
 
 // ---------------------------------------------------------------------------
-// Receipt formatting — HTML for standard laser/inkjet printers
+// USB helpers
 // ---------------------------------------------------------------------------
-import {
-  RECEIPT_STORE_NAME,
-  RECEIPT_TAGLINE,
-  RECEIPT_PHONE,
-  RECEIPT_ADDRESS,
-} from '@/config/constants'
+async function openDevice(device: USBDevice): Promise<void> {
+  await device.open()
+  if (device.configuration === null) await device.selectConfiguration(1)
+  await device.claimInterface(0)
+  _device = device
+  _status = 'connected'
+}
 
+function listenForDisconnect() {
+  if (typeof navigator === 'undefined' || !navigator.usb) return
+  navigator.usb.addEventListener('disconnect', (e) => {
+    if ((e as USBConnectionEvent).device === _device) {
+      _device = null
+      _status = 'disconnected'
+    }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Public connection API
+// ---------------------------------------------------------------------------
+
+/**
+ * Show browser USB device picker — MUST be called from a user click handler.
+ * On first use the seller picks the XP-58IIT; Chrome remembers it after that.
+ */
+export async function connectPrinter(): Promise<void> {
+  if (typeof navigator === 'undefined' || !navigator.usb) {
+    throw new Error('WebUSB is not supported in this browser')
+  }
+  _status = 'connecting'
+  try {
+    const device = await navigator.usb.requestDevice({
+      filters: [{ vendorId: PRINTER_VID, productId: PRINTER_PID }],
+    })
+    await openDevice(device)
+    listenForDisconnect()
+  } catch (err) {
+    _status = 'disconnected'
+    throw err
+  }
+}
+
+/**
+ * Silently reconnect to a previously permitted device on page load.
+ * Does nothing if the printer was never connected before in this browser.
+ */
+export async function reconnectPrinter(): Promise<void> {
+  if (typeof navigator === 'undefined' || !navigator.usb) return
+  const devices = await navigator.usb.getDevices()
+  const device = devices.find(
+    (d) => d.vendorId === PRINTER_VID && d.productId === PRINTER_PID
+  )
+  if (!device) return
+  _status = 'connecting'
+  try {
+    await openDevice(device)
+    listenForDisconnect()
+  } catch {
+    _status = 'disconnected'
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Receipt helpers
+// ---------------------------------------------------------------------------
 function fmt(n: number | string): string {
   const num = typeof n === 'string' ? parseFloat(n) : n
-  return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 }
 
 function formatDate(d: string | Date): string {
   const date = typeof d === 'string' ? new Date(d) : d
-  const dd = date.getDate().toString().padStart(2, '0')
-  const mm = (date.getMonth() + 1).toString().padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
   const yyyy = date.getFullYear()
-  const hh = date.getHours().toString().padStart(2, '0')
-  const min = date.getMinutes().toString().padStart(2, '0')
+  const hh = String(date.getHours()).padStart(2, '0')
+  const min = String(date.getMinutes()).padStart(2, '0')
   return `${dd}.${mm}.${yyyy}  ${hh}:${min}`
 }
 
-function paymentLabel(method: string): string {
-  if (method === 'CASH') return 'Наличные'
-  if (method === 'TRANSFER') return 'Перевод'
-  if (method === 'DEBT') return 'В долг'
-  return method
+function center(text: string): string {
+  const pad = Math.max(0, Math.floor((W - text.length) / 2))
+  return ' '.repeat(pad) + text
+}
+
+function row(label: string, value: string): string {
+  const space = Math.max(1, W - label.length - value.length)
+  return label + ' '.repeat(space) + value
+}
+
+// Right-align amount to a fixed 14-char value column so numbers stack vertically
+function amtRow(label: string, n: number, prefix = ''): string {
+  const numStr = `${prefix}${fmt(n)}`
+  const val = `${numStr.padStart(12)} sum`
+  const space = Math.max(1, W - label.length - val.length)
+  return label + ' '.repeat(space) + val
+}
+
+function checkNumber(id: string): string {
+  // Convert sale ID to a 6-digit numeric check number
+  const hex = id.replace(/-/g, '')
+  const num = parseInt(hex.slice(-8), 16) % 1000000
+  return String(num).padStart(6, '0')
 }
 
 // ---------------------------------------------------------------------------
-// ESC/POS for 58mm thermal printer (32 chars wide)
+// Print
 // ---------------------------------------------------------------------------
-const ESC = '\x1B'
-const GS = '\x1D'
-const LF = '\n'
-const W = 32
-
-function div(c: string) { return c.repeat(W) + LF }
-function center(t: string) {
-  const pad = Math.max(0, Math.floor((W - t.length) / 2))
-  return ' '.repeat(pad) + t + LF
-}
-
-function buildReceiptEscPos(sale: SaleData): string {
-  let r = ESC + '@'  // init
-  r += div('=')
-  r += center(RECEIPT_STORE_NAME.toUpperCase())
-  if (RECEIPT_TAGLINE) r += center(RECEIPT_TAGLINE)
-  if (RECEIPT_PHONE) r += center(RECEIPT_PHONE)
-  r += div('=')
-  r += `Дата: ${formatDate(sale.createdAt)}` + LF
-  r += div('-')
-  for (const item of sale.items) {
-    const price = typeof item.sellingPriceAtSale === 'string'
-      ? parseFloat(item.sellingPriceAtSale) : item.sellingPriceAtSale
-    const name = item.product.name.slice(0, 20)
-    const qty = `x${item.quantity}`
-    const total = `${fmt(price * item.quantity)}`
-    r += name + LF
-    r += ' '.repeat(W - qty.length - total.length) + qty + total + LF
-  }
-  r += div('-')
-  const totalStr = `${fmt(sale.totalAmount)} sum`
-  r += 'ИТОГО:' + ' '.repeat(W - 6 - totalStr.length) + totalStr + LF
-  r += div('=')
-  r += center(paymentLabel(sale.paymentMethod)) + LF
-  r += div('=')
-  r += LF + LF + LF
-  r += GS + 'V\x41\x00'  // cut
-  return r
-}
-
-function buildReceiptHtml(sale: SaleData): string {
-  const itemRows = sale.items.map((item) => {
-    const price = typeof item.sellingPriceAtSale === 'string'
-      ? parseFloat(item.sellingPriceAtSale)
-      : item.sellingPriceAtSale
-    return `
-      <tr>
-        <td>${item.product.name}</td>
-        <td style="text-align:center">${item.quantity}</td>
-        <td style="text-align:right">${fmt(price * item.quantity)}</td>
-      </tr>`
-  }).join('')
-
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<style>
-  @page { size: A4; margin: 20mm; }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; font-size: 14pt; width: 170mm; }
-  .center { text-align: center; }
-  .store-name { font-size: 20pt; font-weight: bold; }
-  .sub { font-size: 12pt; margin-top: 2mm; }
-  .divider { border-top: 1px dashed #000; margin: 5mm 0; }
-  .divider-solid { border-top: 2px solid #000; margin: 5mm 0; }
-  .date { font-size: 12pt; }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 12pt; padding-bottom: 3mm; }
-  th:nth-child(2) { text-align: center; }
-  th:nth-child(3) { text-align: right; }
-  td { padding: 2mm 0; vertical-align: top; font-size: 13pt; }
-  td:nth-child(2) { text-align: center; }
-  td:nth-child(3) { text-align: right; white-space: nowrap; }
-  .total-row td { font-weight: bold; font-size: 16pt; padding-top: 3mm; }
-  .payment { font-size: 14pt; margin-top: 3mm; }
-</style>
-</head>
-<body>
-  <div class="center">
-    <div class="store-name">${RECEIPT_STORE_NAME}</div>
-    ${RECEIPT_TAGLINE ? `<div class="sub">${RECEIPT_TAGLINE}</div>` : ''}
-    ${RECEIPT_PHONE ? `<div class="sub">${RECEIPT_PHONE}</div>` : ''}
-    ${RECEIPT_ADDRESS ? `<div class="sub">${RECEIPT_ADDRESS}</div>` : ''}
-  </div>
-  <div class="divider-solid"></div>
-  <div class="date">Дата: ${formatDate(sale.createdAt)}</div>
-  <div class="divider"></div>
-  <table>
-    <thead>
-      <tr>
-        <th>Товар</th>
-        <th>Кол</th>
-        <th>Сумма</th>
-      </tr>
-    </thead>
-    <tbody>${itemRows}</tbody>
-  </table>
-  <div class="divider-solid"></div>
-  <table>
-    <tr class="total-row">
-      <td>ИТОГО:</td>
-      <td></td>
-      <td style="text-align:right">${fmt(sale.totalAmount)} сум</td>
-    </tr>
-  </table>
-  <div class="divider"></div>
-  <div class="payment center">Оплата: ${paymentLabel(sale.paymentMethod)}</div>
-</body>
-</html>`
-}
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
-
 export async function printReceipt(sale: SaleData): Promise<void> {
-  const qz = getQZ()
-  if (!qz?.websocket.isActive()) {
-    throw new Error('QZ Tray is not connected')
+  if (!_device || _status !== 'connected') {
+    throw new Error('Принтер не подключён')
   }
 
-  const config = qz.configs.create('XP-58IIT')
+  // Dynamic import keeps the encoder out of the SSR bundle
+  const { default: ReceiptPrinterEncoder } = await import(
+    '@point-of-sale/receipt-printer-encoder'
+  )
 
-  await qz.print(config, [
-    {
-      type: 'raw',
-      format: 'plain',
-      data: buildReceiptEscPos(sale),
-    },
-  ])
+  const encoder = new ReceiptPrinterEncoder({
+    language: 'esc-pos',
+    columns: W,
+    codepageCandidates: ['cp866', 'windows1251'],
+  })
+
+  const total = typeof sale.totalAmount === 'string'
+    ? parseFloat(sale.totalAmount)
+    : sale.totalAmount
+
+  const naqd    = sale.paymentMethod === 'CASH'     ? total : 0
+  const karta   = sale.paymentMethod === 'TRANSFER' ? total : 0
+  const qarz    = sale.paymentMethod === 'DEBT'     ? total : 0
+
+  // ── Header ──────────────────────────────────────────────────────────────
+  let enc = encoder
+    .initialize()
+    .codepage('auto')
+    .align('center')
+    .bold(true)
+    .line(RECEIPT_STORE_NAME.toUpperCase())
+    .bold(false)
+
+  if (RECEIPT_TAGLINE) enc = enc.line(RECEIPT_TAGLINE)
+  if (RECEIPT_ADDRESS) enc = enc.line(RECEIPT_ADDRESS)
+
+  enc = enc
+    .line('='.repeat(W))
+    .align('left')
+    .line(`Sana:    ${formatDate(sale.createdAt)}`)
+    .line(`Chek №:  ${checkNumber(sale.id)}`)
+    .line('-'.repeat(W))
+
+  // ── Items ────────────────────────────────────────────────────────────────
+  sale.items.forEach((item, i) => {
+    const price =
+      typeof item.sellingPriceAtSale === 'string'
+        ? parseFloat(item.sellingPriceAtSale)
+        : item.sellingPriceAtSale
+    const qty       = item.quantity
+    const lineTotal = fmt(price * qty)
+    const detail    = `   ${qty} x ${fmt(price)} = ${lineTotal} sum`
+
+    // blank line between items (not before the first)
+    if (i > 0) enc = enc.line('')
+    enc = enc
+      .line(`${i + 1}. ${item.product.name.toUpperCase()}`)
+      .line(detail)
+  })
+
+  // ── Totals ───────────────────────────────────────────────────────────────
+  enc = enc
+    .line('-'.repeat(W))
+    .line(row(`Tovarlar soni:`, `${sale.items.length} ta`))
+    .line('-'.repeat(W))
+    .bold(true)
+    .line(amtRow('JAMI:', total, '='))
+    .bold(false)
+    .line(amtRow('Naqd:', naqd))
+    .line(amtRow('Bank karta:', karta))
+
+  if (qarz > 0) {
+    enc = enc.line(amtRow('Qarz:', qarz))
+  }
+
+  // ── Footer ───────────────────────────────────────────────────────────────
+  enc = enc
+    .line('='.repeat(W))
+    .align('center')
+    .line('')
+    .line(center('SOTILGAN TOVAR ALMASHTIRILMAYDI'))
+    .line(center('VA QAYTARIB OLINMAYDI'))
+    .line('')
+    .line(center('XARIDINGIZ UCHUN RAXMAT!!!'))
+    .line('')
+    .line('='.repeat(W))
+    .newline(4)
+    .cut()
+
+  const bytes = enc.encode()
+
+  // Find the bulk OUT endpoint
+  const iface = _device.configuration!.interfaces[0]
+  const endpoint = iface.alternate.endpoints.find(
+    (e) => e.direction === 'out' && e.type === 'bulk'
+  )
+  if (!endpoint) throw new Error('USB bulk OUT endpoint not found')
+
+  await _device.transferOut(endpoint.endpointNumber, bytes)
 }
