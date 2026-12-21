@@ -1,0 +1,31 @@
+package-lock.json
+  s_0b074752ae6232::t_b5ed271163fe25 10,14,609-614,1686-1704,3299-3310,6028-6039
+next.config.ts
+  s_0b074752ae6232::t_b438bc2a7e92a3 4
+package.json
+  s_0b074752ae6232::t_4ffd489aa940cd 17
+src/components/sell/CartPanel.tsx
+  s_0b074752ae6232::t_0a9f017ca755d1 15,66-67
+src/components/sell/SellerHeader.tsx
+  s_0b074752ae6232::t_02ff35f35fe1db 6-11,16-17,20-23,25,27,33-45,51,59-60,68-78
+src/config/constants.ts
+  s_0b074752ae6232::t_b8ed17324e09d0 7-8
+src/lib/print.ts
+  s_0b074752ae6232::t_2f56771749bf8f 1-2,4-8,10-13,18,35-36,38-39,43,45-58,64,67-78,80-81,89-90,92-98,100-103,109,113,118-119,121-122,126-128,131-133,136-141,144-148,152,155-156,159-227,229-252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "12596174ebe8a40c08825727a7a3752bf33d90ae",
+  "prompts": {},
+  "sessions": {
+    "s_0b074752ae6232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93d59bdf-e6fa-4874-bf36-e3971ce326f9",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "AKILBEK-UR <akilbekurinbaev0616@gmail.com>"
+    }
+  }
+}
